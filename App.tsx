@@ -1,6 +1,10 @@
 import { useRef, useState } from 'react';
 import { Button, View, Text, StyleSheet, ActivityIndicator, ScrollView } from 'react-native';
 import { CameraView, useCameraPermissions } from 'expo-camera';
+import mockRecipt from './mockRecipt.json'
+
+
+const USE_MOCK = true;
 
 const clientId = process.env.EXPO_PUBLIC_VERYFI_CLIENT_ID;
 const username = process.env.EXPO_PUBLIC_VERYFI_USERNAME;
@@ -12,8 +16,19 @@ console.log('Keys loaded:', {
   hasApiKey: !!apiKey,
 });
 
+interface Item {
+  name: string;
+  quantity: number;
+  category: string | null;
+}
+
+interface ScannedReceipt {
+  items: Item[];
+}
+
 export default function App() {
   const [items, setItems] = useState<string[]>([]);
+  const [receipt, setReceipt] = useState<ScannedReceipt | null>(null);
 
   const url = 'https://api.veryfi.com/api/v8/partner/documents'; //api url
 
@@ -37,7 +52,7 @@ export default function App() {
 
     const text = await response.text();
     console.log(text);
-      // 1. Extract just the item names from the response
+      //  extract just the item names from the response
     const data = JSON.parse(text);
     const itemNames: string[] = (data.line_items ?? []).map(
       (item: any) => item.description || item.text
@@ -45,15 +60,63 @@ export default function App() {
     setItems(itemNames);
   }
 
+  function prarseReceipt(data: any): ScannedReceipt {
+    return {
+      items: (data.line_items ?? [])
+      //.filter((item:any) => item.type === 'food' || item.type === 'product')
+      .map((item: any) => ({
+        name: item.description,
+        quantity: item.quantity,
+        // category: item.product_info?.category?.[0] ?? item.category ?? null
+        category: item.type
+      }))
+    }
+  }
+
+  function reload() {
+    if (USE_MOCK) {
+        const parsed = prarseReceipt(mockRecipt);
+        setReceipt(parsed);
+      // setItems2(prarseReceipt(mockRecipt));
+    }
+    else {
+        const parsed = prarseReceipt(items);
+        setReceipt(parsed);
+      // setItems2(prarseReceipt(items));
+    }
+    console.log(receipt);
+  }
+
   return (
     <View style={styles.container}>
       <Button title='test' onPress={testSampleReceipt}/>
+      <Button title='reload' onPress={reload}/>
 
       {items.map((name, index,) => (
       <Text key={index} style={{ fontSize: 16, paddingVertical: 4 }}>
         {name}
       </Text>
     ))}
+
+
+      {receipt?.items.map((item, index) => (
+        <View
+          key={index}
+        >
+          <Text>
+            {item.name} {item.quantity ? `(x${item.quantity})` : ''}
+            {item.category}
+          </Text>
+
+          {item.category && (
+            <Text>
+              Category: {item.category}
+            </Text>
+          )}
+        </View>
+      ))}
+
+
     </View>
   );
 }
