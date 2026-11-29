@@ -1,54 +1,63 @@
-import { StatusBar } from 'expo-status-bar';
-import { FlatList, StyleSheet, Text, View } from 'react-native';
-import { useEffect, useState } from 'react'
-import { supabase } from './lib/supabase'
+import { useRef, useState } from 'react';
+import { Button, View, Text, StyleSheet, ActivityIndicator, ScrollView } from 'react-native';
+import { CameraView, useCameraPermissions } from 'expo-camera';
 
-type Items = {
-  id: number;
-  name: string;
-  expiration_date: Date;
-  created_at: Date;
-  quantity: number;
-  category: string;
-}
+const clientId = process.env.EXPO_PUBLIC_VERYFI_CLIENT_ID;
+const username = process.env.EXPO_PUBLIC_VERYFI_USERNAME;
+const apiKey = process.env.EXPO_PUBLIC_VERYFI_API_KEY;
+
+console.log('Keys loaded:', {
+  hasClientId: !!clientId,
+  hasUsername: !!username,
+  hasApiKey: !!apiKey,
+});
 
 export default function App() {
-  const [items, setItems] = useState<Items[]>([])
-  const [error, setError] = useState<string | null>(null)
-  useEffect(() => {
-    getItems()
-  }, [])
-  async function getItems() {
-    const { data, error } = await supabase.from('items').select()
-    if (error) {
-      setError(error.message)
-      return
-    }
-    setItems(data ?? [])
+  const [items, setItems] = useState<string[]>([]);
+
+  const url = 'https://api.veryfi.com/api/v8/partner/documents'; //api url
+
+  const payload = JSON.stringify({
+    file_url: 'https://samples.veryfi.com/receipt.jpg', //this is the image file being sent
+  });
+
+  const headers: Record<string, string> = {
+    'Content-Type': 'application/json',
+    'Accept': 'application/json',
+    'CLIENT-ID': process.env.EXPO_PUBLIC_VERYFI_CLIENT_ID ?? '',
+    'AUTHORIZATION': `apikey ${process.env.EXPO_PUBLIC_VERYFI_USERNAME}:${process.env.EXPO_PUBLIC_VERYFI_API_KEY}`,
+  };
+
+  async function testSampleReceipt() {
+    const response = await fetch(url, {
+      method: 'POST',
+      headers,
+      body: payload,
+    });
+
+    const text = await response.text();
+    console.log(text);
+      // 1. Extract just the item names from the response
+    const data = JSON.parse(text);
+    const itemNames: string[] = (data.line_items ?? []).map(
+      (item: any) => item.description || item.text
+    );
+    setItems(itemNames);
   }
-  if (error) {
-    return (
-      <View style={styles.container}>
-        <Text>Error loading items: {error}</Text>
-      </View>
-    )
-  }
+
   return (
     <View style={styles.container}>
-      <FlatList
-        data={items}
-        keyExtractor={(item) => item.id.toString()}
-        renderItem={({ item }) => <Text>{item.name}</Text>}
-      />
+      <Button title='test' onPress={testSampleReceipt}/>
+
+      {items.map((name, index,) => (
+      <Text key={index} style={{ fontSize: 16, paddingVertical: 4 }}>
+        {name}
+      </Text>
+    ))}
     </View>
-  )
+  );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#fff',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
+  container: { flex: 1 },
 });
