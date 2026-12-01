@@ -3,6 +3,7 @@
     "name": "waste-not",
     "slug": "waste-not",
     "version": "1.0.0",
+    "scheme": "waste-not",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
@@ -22,7 +23,9 @@
       "favicon": "./assets/favicon.png"
     },
     "plugins": [
-      "expo-sqlite"
+      "expo-sqlite",
+      "expo-router",
+      "expo-status-bar"
     ]
   }
 }
