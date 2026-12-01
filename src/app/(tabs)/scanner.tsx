@@ -3,17 +3,7 @@ import { Button, View, Text, StyleSheet, ActivityIndicator, ScrollView } from 'r
 import { CameraView, useCameraPermissions, CameraType } from 'expo-camera';
 import mockRecipt from '../../../mockRecipt2.json'
 
-const USE_MOCK = true;
-
-const clientId = process.env.EXPO_PUBLIC_VERYFI_CLIENT_ID;
-const username = process.env.EXPO_PUBLIC_VERYFI_USERNAME;
-const apiKey = process.env.EXPO_PUBLIC_VERYFI_API_KEY;
-
-console.log('Keys loaded:', {
-  hasClientId: !!clientId,
-  hasUsername: !!username,
-  hasApiKey: !!apiKey,
-});
+const USE_MOCK = true; //For testing
 
 interface Item {
   name: string;
@@ -24,7 +14,6 @@ interface Item {
 interface ScannedReceipt {
   items: Item[];
 }
-
 
 export default function Scanner() {
   // camera variables
@@ -37,6 +26,7 @@ export default function Scanner() {
   //recipt variables
   const [items, setItems] = useState<string[]>([]);
   const [receipt, setReceipt] = useState<ScannedReceipt | null>(null);
+  const [loading, setLoading] = useState(false);
 
   // API stuff
   const url = 'https://api.veryfi.com/api/v8/partner/documents'; //api url
@@ -56,20 +46,27 @@ export default function Scanner() {
 
   // sends a post request to the veryfi API and gets response back into items
   async function scanReceipt() {
-    const response = await fetch(url, {
-      method: 'POST',
-      headers,
-      body: payload,
-    });
-
-    const text = await response.text();
-    console.log(text);
-      //  extract just the item names from the response
-    const data = JSON.parse(text);
-    const itemNames: string[] = (data.line_items ?? []).map(
-      (item: any) => item.description || item.text
-    );
-    setItems(itemNames);
+    setLoading(true);
+    try {
+      const response = await fetch(url, {
+        method: 'POST',
+        headers,
+        body: payload,
+      });
+  
+      const text = await response.text();
+      console.log(text);
+        //  extract just the item names from the response
+      const data = JSON.parse(text);
+      const itemNames: string[] = (data.line_items ?? []).map(
+        (item: any) => item.description || item.text
+      );
+      setItems(itemNames);
+      const parsed = prarseReceipt(data);
+      setReceipt(parsed);
+    } finally {
+      setLoading(false);
+    }
   }
 
   // will parse items into whatever and put it into scannedreceipt
@@ -86,30 +83,16 @@ export default function Scanner() {
     }
   }
 
-  // WILL DELETE LATER
-  function reload() {
-    if (USE_MOCK) {
-        const parsed = prarseReceipt(mockRecipt);
-        setReceipt(parsed);
-      // setItems2(prarseReceipt(mockRecipt));
-    }
-    else {
-        const parsed = prarseReceipt(items);
-        setReceipt(parsed);
-      // setItems2(prarseReceipt(items));
-    }
-    console.log(receipt);
-  }
 
   // CAMERA
 
+  // Camera permissions are still loading.
   if (!permission) {
-    // Camera permissions are still loading.
     return <View />;
   }
 
+  // Camera permissions are not granted yet.
   if (!permission.granted) {
-    // Camera permissions are not granted yet.
     return (
       <View style={styles.container}>
         <Text>We need your permission to show the camera</Text>
@@ -125,15 +108,56 @@ export default function Scanner() {
 // takes a picture and then scans it
 const takePicture = async () => {
     const photo = await ref.current?.takePictureAsync({base64: true});
-    console.log(photo)
-    if (photo?.base64) {
-      setPhotoBase64(photo.base64);
-      scanReceipt()
+    if (USE_MOCK){
+        const parsed = prarseReceipt(mockRecipt);
+        setReceipt(parsed);
     }
-    if (photo?.uri) setUri(photo.uri);
-    console.log(uri)
+    else {
+      if (photo?.base64) {
+        setPhotoBase64(photo.base64);
+        scanReceipt()
+      }
+    }
+    console.log(receipt);
   };
 
+  // when the API is still scanning
+  if (loading) {
+    return (
+      <View style={styles.container}>
+        <ActivityIndicator size="large" />
+        <Text>Scanning receipt...</Text>
+      </View>
+    );
+  }
+
+  // after recipt is scanned render the list
+if (receipt) {
+    return (
+      <View style={styles.container}>
+        <ScrollView>
+          <Text>
+            Scanned Items:
+          </Text>
+          {receipt.items.map((item, index) => (
+            <View key={index} style={{ marginBottom: 12 }}>
+              <Text style={{ fontSize: 16 }}>
+                {item.name} {item.quantity ? `(x${item.quantity})` : ''}
+              </Text>
+              {item.category && (
+                <Text style={{ color: 'gray' }}>
+                  Category: {item.category}
+                </Text>
+              )}
+            </View>
+          ))}
+        </ScrollView>
+        <Button title="Rescan" onPress={() => setReceipt(null)} />
+      </View>
+    );
+  }
+
+  //when recipt is not scanned render the camera
   return (
     <View style={styles.container}>
       <CameraView style={styles.camera} ref={ref} facing={facing} />
@@ -141,41 +165,6 @@ const takePicture = async () => {
         <Button title='Take Picture' onPress={takePicture}/>
         <Button title='flip' onPress={toggleCameraFacing}/>
       </View>
-    </View>
-  );
-  
-
-
-  return (
-    <View style={styles.container}>
-      {/* <Button title='test' onPress={testSampleReceipt}/> */}
-      <Button title='reload' onPress={reload}/>
-
-      {items.map((name, index,) => (
-      <Text key={index} style={{ fontSize: 16, paddingVertical: 4 }}>
-        {name}
-      </Text>
-    ))}
-
-
-      {receipt?.items.map((item, index) => (
-        <View
-          key={index}
-        >
-          <Text>
-            {item.name} {item.quantity ? `(x${item.quantity})` : ''}
-            {item.category}
-          </Text>
-
-          {item.category && (
-            <Text>
-              Category: {item.category}
-            </Text>
-          )}
-        </View>
-      ))}
-
-
     </View>
   );
 }
