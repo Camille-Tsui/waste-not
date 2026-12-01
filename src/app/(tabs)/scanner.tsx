@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react';
 import { Button, View, Text, StyleSheet, ActivityIndicator, ScrollView } from 'react-native';
 import { CameraView, useCameraPermissions, CameraType } from 'expo-camera';
-import mockRecipt from '../../../mockRecipt.json'
+import mockRecipt from '../../../mockRecipt2.json'
 
 const USE_MOCK = true;
 
@@ -27,56 +27,24 @@ interface ScannedReceipt {
 
 
 export default function Scanner() {
+  // camera variables
   const [facing, setFacing] = useState<CameraType>('back');
   const [permission, requestPermission] = useCameraPermissions();
   const ref = useRef<CameraView>(null);
   const [uri, setUri] = useState<string | null>(null);
+  const [photoBase64, setPhotoBase64] = useState<string | null>(null); 
   
-
-  if (!permission) {
-    // Camera permissions are still loading.
-    return <View />;
-  }
-
-  if (!permission.granted) {
-    // Camera permissions are not granted yet.
-    return (
-      <View style={styles.container}>
-        <Text>We need your permission to show the camera</Text>
-        <Button onPress={requestPermission} title="grant permission" />
-      </View>
-    );
-  }
-
-  function toggleCameraFacing() {
-    setFacing(current => (current === 'back' ? 'front' : 'back'));
-  }
-  
-  const takePicture = async () => {
-    const photo = await ref.current?.takePictureAsync();
-    if (photo?.uri) setUri(photo.uri);
-    console.log(uri)
-  };
-
-  return (
-    <View style={styles.container}>
-      <CameraView style={styles.camera} ref={ref} facing={facing} />
-      <View>
-        <Button title='Take Picture' onPress={takePicture}/>
-        <Button title='flip' onPress={toggleCameraFacing}/>
-      </View>
-    </View>
-  );
-  
-  // API stuff
+  //recipt variables
   const [items, setItems] = useState<string[]>([]);
   const [receipt, setReceipt] = useState<ScannedReceipt | null>(null);
 
-
+  // API stuff
   const url = 'https://api.veryfi.com/api/v8/partner/documents'; //api url
 
-  const payload = JSON.stringify({
-    file_url: 'https://samples.veryfi.com/receipt.jpg', //this is the image file being sent
+  const payload = JSON.stringify({ //this is the image file being sent
+    // file_url: 'https://samples.veryfi.com/receipt.jpg', 
+    file_name: 'recipt.jpg',
+    file_data: photoBase64,
   });
 
   const headers: Record<string, string> = {
@@ -86,7 +54,8 @@ export default function Scanner() {
     'AUTHORIZATION': `apikey ${process.env.EXPO_PUBLIC_VERYFI_USERNAME}:${process.env.EXPO_PUBLIC_VERYFI_API_KEY}`,
   };
 
-  async function testSampleReceipt() {
+  // sends a post request to the veryfi API and gets response back into items
+  async function scanReceipt() {
     const response = await fetch(url, {
       method: 'POST',
       headers,
@@ -103,6 +72,7 @@ export default function Scanner() {
     setItems(itemNames);
   }
 
+  // will parse items into whatever and put it into scannedreceipt
   function prarseReceipt(data: any): ScannedReceipt {
     return {
       items: (data.line_items ?? [])
@@ -130,6 +100,51 @@ export default function Scanner() {
     }
     console.log(receipt);
   }
+
+  // CAMERA
+
+  if (!permission) {
+    // Camera permissions are still loading.
+    return <View />;
+  }
+
+  if (!permission.granted) {
+    // Camera permissions are not granted yet.
+    return (
+      <View style={styles.container}>
+        <Text>We need your permission to show the camera</Text>
+        <Button onPress={requestPermission} title="grant permission" />
+      </View>
+    );
+  }
+
+  function toggleCameraFacing() {
+    setFacing(current => (current === 'back' ? 'front' : 'back'));
+  }
+  
+// takes a picture and then scans it
+const takePicture = async () => {
+    const photo = await ref.current?.takePictureAsync({base64: true});
+    console.log(photo)
+    if (photo?.base64) {
+      setPhotoBase64(photo.base64);
+      scanReceipt()
+    }
+    if (photo?.uri) setUri(photo.uri);
+    console.log(uri)
+  };
+
+  return (
+    <View style={styles.container}>
+      <CameraView style={styles.camera} ref={ref} facing={facing} />
+      <View>
+        <Button title='Take Picture' onPress={takePicture}/>
+        <Button title='flip' onPress={toggleCameraFacing}/>
+      </View>
+    </View>
+  );
+  
+
 
   return (
     <View style={styles.container}>
