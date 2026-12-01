@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import { Button, View, Text, StyleSheet, ActivityIndicator, ScrollView } from 'react-native';
-import { CameraView, useCameraPermissions } from 'expo-camera';
+import { CameraView, useCameraPermissions, CameraType } from 'expo-camera';
 import mockRecipt from '../../../mockRecipt.json'
 
 const USE_MOCK = true;
@@ -27,8 +27,51 @@ interface ScannedReceipt {
 
 
 export default function Scanner() {
-const [items, setItems] = useState<string[]>([]);
+  const [facing, setFacing] = useState<CameraType>('back');
+  const [permission, requestPermission] = useCameraPermissions();
+  const ref = useRef<CameraView>(null);
+  const [uri, setUri] = useState<string | null>(null);
+  
+
+  if (!permission) {
+    // Camera permissions are still loading.
+    return <View />;
+  }
+
+  if (!permission.granted) {
+    // Camera permissions are not granted yet.
+    return (
+      <View style={styles.container}>
+        <Text>We need your permission to show the camera</Text>
+        <Button onPress={requestPermission} title="grant permission" />
+      </View>
+    );
+  }
+
+  function toggleCameraFacing() {
+    setFacing(current => (current === 'back' ? 'front' : 'back'));
+  }
+  
+  const takePicture = async () => {
+    const photo = await ref.current?.takePictureAsync();
+    if (photo?.uri) setUri(photo.uri);
+    console.log(uri)
+  };
+
+  return (
+    <View style={styles.container}>
+      <CameraView style={styles.camera} ref={ref} facing={facing} />
+      <View>
+        <Button title='Take Picture' onPress={takePicture}/>
+        <Button title='flip' onPress={toggleCameraFacing}/>
+      </View>
+    </View>
+  );
+  
+  // API stuff
+  const [items, setItems] = useState<string[]>([]);
   const [receipt, setReceipt] = useState<ScannedReceipt | null>(null);
+
 
   const url = 'https://api.veryfi.com/api/v8/partner/documents'; //api url
 
@@ -73,6 +116,7 @@ const [items, setItems] = useState<string[]>([]);
     }
   }
 
+  // WILL DELETE LATER
   function reload() {
     if (USE_MOCK) {
         const parsed = prarseReceipt(mockRecipt);
@@ -123,4 +167,5 @@ const [items, setItems] = useState<string[]>([]);
 
 const styles = StyleSheet.create({
   container: { flex: 1 },
+  camera: { flex: 1}
 });
