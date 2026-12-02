@@ -1,25 +1,13 @@
 import { Tabs } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
-import { useTheme, useHeaderOptions, fonts } from "../../theme";
 
 export default function TabsLayout() {
-  const { colors } = useTheme();
-  const header = useHeaderOptions();
-
   return (
-    <Tabs
-      screenOptions={{
-        ...header,
-        tabBarStyle: { backgroundColor: colors.foreground },
-        tabBarActiveTintColor: colors.primary,
-        tabBarInactiveTintColor: colors.buttons,
-        tabBarLabelStyle: { fontFamily: fonts.body },
-      }}
-    >
+    <Tabs>
       <Tabs.Screen
         name="scanner"
         options={{
-          title: "Receipt Scanner",
+          title: "Scanner",
           tabBarIcon: ({ color, size }) => (
             <Ionicons name="camera-outline" color={color} size={size} />
           ),

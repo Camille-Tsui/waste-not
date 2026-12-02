@@ -6,7 +6,7 @@
     "scheme": "waste-not",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
-    "userInterfaceStyle": "automatic",
+    "userInterfaceStyle": "light",
     "ios": {
       "supportsTablet": true
     },
@@ -25,9 +25,7 @@
     "plugins": [
       "expo-sqlite",
       "expo-router",
-      "expo-status-bar",
-      "expo-font",
-      "expo-splash-screen"
+      "expo-status-bar"
     ]
   }
 }
