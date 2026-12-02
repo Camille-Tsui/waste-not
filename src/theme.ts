@@ -12,8 +12,7 @@ export const lightColors = {
   background: "#C8B48A",
   foreground: "#F5F0E6",
   text: "#1E3B2F",
-  buttonText: "#1E3B2F", // label colour on buttons (added token)
-  // Freshness status chips (added tokens, used by StatusChip in #6)
+  buttonText: "#1E3B2F", 
   status: {
     expired: { bg: "#B3402F", text: "#FFFFFF" },
     expiring: { bg: "#E0A526", text: "#1E3B2F" },
@@ -46,7 +45,7 @@ export function useTheme() {
   return { colors: isDark ? darkColors : lightColors, isDark };
 }
 
-// Shared header styling for every Stack and Tabs navigator
+
 export function useHeaderOptions() {
   const { colors } = useTheme();
   return {

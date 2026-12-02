@@ -9,7 +9,6 @@ export default function AddItem() {
   return (
     <Screen>
       <AppText variant="title">Add Item</AppText>
-      <AppText>Placeholder: form and validation come in #8.</AppText>
       <AppButton label="Save" onPress={() => router.back()} />
     </Screen>
   );

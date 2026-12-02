@@ -29,7 +29,7 @@ export default function TabsLayout() {
         name="pantry"
         options={{
           title: "Pantry",
-          headerShown: false, // the nested Stack draws its own header
+          headerShown: false, 
           tabBarIcon: ({ color, size }) => (
             <Ionicons name="basket-outline" color={color} size={size} />
           ),
