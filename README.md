@@ -78,6 +78,7 @@ Never commit `.env`. If you add a new variable, add its name (without the value)
 - **Icons:** [React Native Vector Icons](https://oblador.github.io/react-native-vector-icons/) (Ionicons, Entypo, MaterialCommunityIcons), loaded through `@expo/vector-icons`
 - **Fonts:** [Bowlby One](https://fonts.google.com/specimen/Bowlby+One) and [Maven Pro](https://fonts.google.com/specimen/Maven+Pro) from Google Fonts (SIL Open Font License), loaded through `@expo-google-fonts`
 - **Backend:** [Supabase](https://supabase.com/)
+- **Recipt Scanner API:** [Veryfi](https://www.veryfi.com/)
 - **Logo and UI design:** Team MCM
 - _Add any other libraries, APIs, tutorials or assets you use here._
 
