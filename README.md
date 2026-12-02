@@ -90,7 +90,11 @@ The database schema is in [`supabase/schema.sql`](./supabase/schema.sql). It cre
 - **Icons:** [React Native Vector Icons](https://oblador.github.io/react-native-vector-icons/) (Ionicons, Entypo, MaterialCommunityIcons), loaded through `@expo/vector-icons`
 - **Fonts:** [Bowlby One](https://fonts.google.com/specimen/Bowlby+One) and [Maven Pro](https://fonts.google.com/specimen/Maven+Pro) from Google Fonts (SIL Open Font License), loaded through `@expo-google-fonts`
 - **Backend:** [Supabase](https://supabase.com/)
+<<<<<<< HEAD
 - **Receipt OCR:** [Veryfi](https://www.veryfi.com/) receipt and invoice API
+=======
+- **Recipt Scanner API:** [Veryfi](https://www.veryfi.com/)
+>>>>>>> d83caad3c1992b65aedfd42928d70de4f421c368
 - **Logo and UI design:** Team MCM
 - _Add any other libraries, APIs, tutorials or assets you use here._
 
