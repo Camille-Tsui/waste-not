@@ -1,17 +1,18 @@
-import { ScrollView, Text, Button } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
+import { Screen } from "../../../components/Screen";
+import { AppText } from "../../../components/AppText";
+import { AppButton } from "../../../components/AppButton";
 
 export default function EditItem() {
   const { id } = useLocalSearchParams<{ id?: string }>();
   const router = useRouter();
 
   return (
-    <ScrollView
-      contentInsetAdjustmentBehavior="automatic"
-      contentContainerStyle={{ padding: 24, gap: 12 }}
-    >
-      <Text style={{ fontSize: 22, fontWeight: "bold" }}>Edit Item {id ? `#${id}` : ""}</Text>
-      <Button title="Save" onPress={() => router.back()} />
-    </ScrollView>
+    <Screen>
+      <AppText variant="title">Edit Item</AppText>
+      <AppText>Item id: {id}</AppText>
+      <AppText>Placeholder: shares its form with Add Item in #8 (and #12).</AppText>
+      <AppButton label="Save" onPress={() => router.back()} />
+    </Screen>
   );
 }
