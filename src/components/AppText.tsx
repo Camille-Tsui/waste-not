@@ -1,19 +1,11 @@
 import { Text, TextProps } from "react-native";
-import { useTheme, fonts } from "../theme";
-
-type Variant = "title" | "body" | "bold";
+import { useTheme, textStyle, TextVariant } from "../theme";
 
 export function AppText({
   variant = "body",
   style,
   ...rest
-}: TextProps & { variant?: Variant }) {
+}: TextProps & { variant?: TextVariant }) {
   const { colors } = useTheme();
-  const base =
-    variant === "title"
-      ? { fontFamily: fonts.heading, fontSize: 28 }
-      : variant === "bold"
-      ? { fontFamily: fonts.bodyBold, fontSize: 16 }
-      : { fontFamily: fonts.body, fontSize: 16 };
-  return <Text style={[{ color: colors.text }, base, style]} {...rest} />;
+  return <Text style={[{ color: colors.text }, textStyle(variant), style]} {...rest} />;
 }

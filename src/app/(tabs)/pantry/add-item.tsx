@@ -7,8 +7,8 @@ export default function AddItem() {
   const router = useRouter();
 
   return (
-    <Screen>
-      <AppText variant="title">Add Item</AppText>
+    <Screen title="Add Item" showBack>
+      <AppText>Placeholder: the form and validation come in #8.</AppText>
       <AppButton label="Save" onPress={() => router.back()} />
     </Screen>
   );

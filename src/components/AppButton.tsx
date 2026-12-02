@@ -1,36 +1,59 @@
 import { Pressable, StyleProp, ViewStyle } from "react-native";
 import { AppText } from "./AppText";
-import { useTheme, spacing, radius } from "../theme";
+import { useTheme, spacing, radius, borders } from "../theme";
+
+type Variant = "primary" | "secondary" | "destructive" | "text";
 
 export function AppButton({
   label,
   onPress,
+  variant = "primary",
+  size = "default",
+  disabled,
+  accessibilityLabel,
   style,
 }: {
   label: string;
   onPress: () => void;
+  variant?: Variant;
+  size?: "default" | "small";
+  disabled?: boolean;
+  accessibilityLabel?: string;
   style?: StyleProp<ViewStyle>;
 }) {
   const { colors } = useTheme();
+  const small = size === "small";
+
+  const filled = variant === "primary" || variant === "destructive";
+  const backgroundColor =
+    variant === "primary" ? colors.primary : variant === "destructive" ? colors.danger : "transparent";
+  const labelColor = filled ? colors.onPrimary : colors.text;
+
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={label}
+      accessibilityLabel={accessibilityLabel ?? label}
+      accessibilityState={{ disabled: !!disabled }}
+      disabled={disabled}
       onPress={onPress}
       style={({ pressed }) => [
         {
-          backgroundColor: colors.buttons,
-          minHeight: 48,
-          paddingHorizontal: spacing.lg,
+          backgroundColor,
+          minHeight: small ? 44 : 48,
+          minWidth: small ? 0 : 200,
+          paddingHorizontal: small ? spacing.lg : spacing.xl,
           borderRadius: radius.md,
+          borderWidth: variant === "secondary" ? borders.width : 0,
+          borderColor: colors.border,
+          alignSelf: "center",
           alignItems: "center",
           justifyContent: "center",
-          opacity: pressed ? 0.8 : 1,
+          opacity: disabled ? 0.5 : pressed ? 0.8 : 1,
         },
         style,
       ]}
     >
-      <AppText variant="bold" style={{ color: colors.buttonText, fontSize: 18 }}>
+      <AppText variant={small ? "chip" : "label"} style={{ color: labelColor }}>
         {label}
       </AppText>
     </Pressable>

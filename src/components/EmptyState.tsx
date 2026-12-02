@@ -9,24 +9,24 @@ type IconName = React.ComponentProps<typeof Ionicons>["name"];
 export function EmptyState({
   title,
   message,
-  icon = "basket-outline",
+  icon = "list",
   actionLabel,
   onAction,
 }: {
   title: string;
-  message: string;
+  message?: string;
   icon?: IconName;
   actionLabel?: string;
   onAction?: () => void;
 }) {
   const { colors } = useTheme();
   return (
-    <View style={{ alignItems: "center", gap: spacing.md, paddingVertical: spacing.lg * 2 }}>
-      <Ionicons name={icon} size={56} color={colors.primary} />
-      <AppText variant="title" style={{ textAlign: "center", fontSize: 22 }}>
+    <View style={{ alignItems: "center", gap: spacing.md, paddingVertical: spacing.xxl }}>
+      <Ionicons name={icon} size={48} color={colors.text} style={{ opacity: 0.6 }} />
+      <AppText variant="label" style={{ textAlign: "center" }}>
         {title}
       </AppText>
-      <AppText style={{ textAlign: "center" }}>{message}</AppText>
+      {message ? <AppText style={{ textAlign: "center" }}>{message}</AppText> : null}
       {actionLabel && onAction ? <AppButton label={actionLabel} onPress={onAction} /> : null}
     </View>
   );

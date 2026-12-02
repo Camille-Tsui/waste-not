@@ -5,7 +5,12 @@ import { useFonts } from "expo-font";
 import * as SplashScreen from "expo-splash-screen";
 import { DefaultTheme, ThemeProvider } from "@react-navigation/native";
 import { BowlbyOne_400Regular } from "@expo-google-fonts/bowlby-one";
-import { MavenPro_400Regular, MavenPro_700Bold } from "@expo-google-fonts/maven-pro";
+import {
+  MavenPro_400Regular,
+  MavenPro_500Medium,
+  MavenPro_600SemiBold,
+  MavenPro_700Bold,
+} from "@expo-google-fonts/maven-pro";
 import { useTheme } from "../theme";
 
 SplashScreen.preventAutoHideAsync();
@@ -15,6 +20,8 @@ export default function RootLayout() {
   const [loaded, error] = useFonts({
     BowlbyOne_400Regular,
     MavenPro_400Regular,
+    MavenPro_500Medium,
+    MavenPro_600SemiBold,
     MavenPro_700Bold,
   });
 

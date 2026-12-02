@@ -8,9 +8,9 @@ export default function EditItem() {
   const router = useRouter();
 
   return (
-    <Screen>
-      <AppText variant="title">Edit Item</AppText>
+    <Screen title="Edit Item" showBack>
       <AppText>Item id: {id}</AppText>
+      <AppText>Placeholder: the Advanced Edit form comes in #8 (and is reused by #12).</AppText>
       <AppButton label="Save" onPress={() => router.back()} />
     </Screen>
   );
