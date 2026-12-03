@@ -2,13 +2,12 @@ import { useRef, useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 import { Entypo, Ionicons } from '@expo/vector-icons';
 import { CameraView, useCameraPermissions, CameraType } from 'expo-camera';
+import mockRecipt from '../../../mockRecipt2.json'
 import { Screen } from '../../components/Screen';
 import { AppText } from '../../components/AppText';
 import { AppButton } from '../../components/AppButton';
 import { EmptyState } from '../../components/EmptyState';
 import { useTheme, spacing, radius, borders } from '../../theme';
-import { FoodCategory, CATEGORY_KEYWORDS} from '../../lib/foodCategory'
-import mockRecipt from '../../../mockData/mockRecipt3.json'
 
 const USE_MOCK = true; //For testing
 
@@ -16,7 +15,6 @@ interface Item {
   name: string;
   quantity: number;
   category: string | null;
-  datePurchased: string;
 }
 
 interface ScannedReceipt {
@@ -76,34 +74,19 @@ export default function Scanner() {
       setReceipt(parsed);
     } finally {
       setLoading(false);
-      // console.log(receipt);
     }
   }
 
-// PARSING
-
-// checks if item name matches any of the categorys and puts it into that category
-function categorizeItem(description: string): FoodCategory {
-  const lower = description.toLowerCase();
-
-  for (const [category, keywords] of Object.entries(CATEGORY_KEYWORDS)) {
-    if (keywords.some((kw) => lower.includes(kw))) {
-      return category as FoodCategory;
-    }
-  }
-  return 'other';
-}
-
-  // will parse and filter out non food items into name, quantity, category and put it into scannedreceipt
+  // will parse items into whatever and put it into scannedreceipt
   function prarseReceipt(data: any): ScannedReceipt {
     return {
       items: (data.line_items ?? [])
-      .filter((item:any) => item.type === 'food' || item.type === 'product' || !item.type ) // will store any item that is food, produce, or other (I added other just in case if it is food for some reason)
+      //.filter((item:any) => item.type === 'food' || item.type === 'product')
       .map((item: any) => ({
         name: item.description,
-        quantity: Number.isInteger(item.quantity) ? item.quantity : 1, // Some items mesaured by weight create decimal points, this will set it to 1
-        category: categorizeItem(item.description ?? ''),
-        datePurchased: data.date
+        quantity: item.quantity,
+        // category: item.product_info?.category?.[0] ?? item.category ?? null
+        category: item.type
       }))
     }
   }
@@ -139,7 +122,6 @@ function categorizeItem(description: string): FoodCategory {
 // takes a picture and then scans it
 const takePicture = async () => {
     const photo = await ref.current?.takePictureAsync({base64: true});
-
     if (USE_MOCK){
         const parsed = prarseReceipt(mockRecipt);
         setReceipt(parsed);
