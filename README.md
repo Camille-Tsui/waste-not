@@ -10,9 +10,9 @@ Built for CPRG 303 (Mobile Application Development) at SAIT: Project Phase 3.
 - Scan a grocery receipt to add items automatically, then review and edit them before saving
 - Add, edit, mark as used and remove pantry items
 - Freshness status on every item: Fresh, Expiring soon (3 days or fewer), Expires today, Expired
-- Filter the pantry by category (Meat, Vegetable, Grain) and search by name
+- Filter the pantry by category (Meat, Vegetable, Grain)
 - Local notifications before items expire
-- Light and dark themes (follows the phone's setting, or choose one in Profile)
+- Light and dark themes (follows the phone's setting)
 
 ## Team MCM (Group 11)
 
@@ -24,10 +24,10 @@ Built for CPRG 303 (Mobile Application Development) at SAIT: Project Phase 3.
 
 ## Tech stack
 
-- Expo (React Native) with TypeScript
+- Expo (React Native) with TypeScript and Expo Router
 - Supabase (authentication and database)
+- Veryfi API (reading text from receipt photos)
 - expo-notifications (local expiry reminders)
-- OCR service for reading receipts: _TBD, to be decided in sprint 1_
 
 ## Run the app locally
 
@@ -59,17 +59,29 @@ Built for CPRG 303 (Mobile Application Development) at SAIT: Project Phase 3.
 
 ### Environment variables
 
-| Variable                               | Description                       |
-| -------------------------------------- | --------------------------------- |
-| `EXPO_PUBLIC_SUPABASE_URL`             | Supabase project URL              |
-| `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Supabase publishable (public) key |
-| _TBD_                                  | OCR service API key, once chosen  |
+| Variable                               | Description                         |
+| -------------------------------------- | ----------------------------------- |
+| `EXPO_PUBLIC_SUPABASE_URL`             | Supabase project URL                |
+| `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Supabase publishable (public) key   |
+| `EXPO_PUBLIC_VERYFI_CLIENT_ID`         | Veryfi client ID (receipt scanning) |
+| `EXPO_PUBLIC_VERYFI_USERNAME`          | Veryfi account username             |
+| `EXPO_PUBLIC_VERYFI_API_KEY`           | Veryfi API key                      |
 
 Never commit `.env`. If you add a new variable, add its name (without the value) to `.env.example`.
 
+**Note:** variables that start with `EXPO_PUBLIC_` are built into the app, so they are not fully secret. This is acceptable for a class project; a production app would call Veryfi from a server instead.
+
+### Receipt scanner and mock data
+
+The Veryfi free plan has a limited number of API calls, so the scanner can use sample receipts (`mockRecipt.json`, `mockRecipt2.json`) instead of the live API. This lets you test the full scanning flow without using up the limit.
+
+### Database
+
+The database schema is in [`supabase/schema.sql`](./supabase/schema.sql). It creates the `pantry_items` table and Row Level Security policies, so each user can only see and change their own items. To set up a new Supabase project, paste the file into the Supabase SQL Editor and run it once.
+
 ## Project links
 
-- Kanban board: _link to GitHub Project_
+- Kanban board: https://github.com/users/marycoloma/projects/1
 - Figma mock-ups: _link to Mobile-WasteNot Figma file_
 - Design documents: see the [`/design`](./design) folder
 
@@ -78,10 +90,13 @@ Never commit `.env`. If you add a new variable, add its name (without the value)
 - **Icons:** [React Native Vector Icons](https://oblador.github.io/react-native-vector-icons/) (Ionicons, Entypo, MaterialCommunityIcons), loaded through `@expo/vector-icons`
 - **Fonts:** [Bowlby One](https://fonts.google.com/specimen/Bowlby+One) and [Maven Pro](https://fonts.google.com/specimen/Maven+Pro) from Google Fonts (SIL Open Font License), loaded through `@expo-google-fonts`
 - **Backend:** [Supabase](https://supabase.com/)
-- **Recipt Scanner API:** [Veryfi](https://www.veryfi.com/)
+- **Receipt Scanner API:** [Veryfi](https://www.veryfi.com/)
 - **Logo and UI design:** Team MCM
 - _Add any other libraries, APIs, tutorials or assets you use here._
 
 ## AI usage
 
-AI tools were used only for planning, debugging and code review, not to generate code, as the assignment requires. Every use is logged in the AI usage document: Phase 2: design/wastenot-phase2-ai-use.pdf. Phase 3: to be added.
+AI use is documented for each project phase:
+
+- Phase 2: [`design/wastenot-phase2-ai-use.pdf`](./design/wastenot-phase2-ai-use.pdf)
+- Phase 3: _to be added_
