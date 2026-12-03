@@ -5,10 +5,12 @@ import {
   Pressable,
   ActivityIndicator,
   StyleSheet,
+  Platform,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { useAuth } from "../../context/AuthContext";
 import { authColors } from "../../components/authStyles";
+import { sendTestReminder } from "../../../lib/notifications";
 
 // Formats a date like the Design Standards: "Nov 9, 2026"
 function formatDate(value?: string) {
@@ -59,6 +61,18 @@ export default function Profile() {
           </Text>
         ) : null}
       </View>
+
+      {/* Demo: shows a sample expiry reminder after 5 seconds (phone only) */}
+      {Platform.OS !== "web" ? (
+        <Pressable
+          style={styles.testButton}
+          onPress={sendTestReminder}
+          accessibilityRole="button"
+          accessibilityLabel="Send a test expiry reminder"
+        >
+          <Text style={styles.testButtonText}>Send test reminder</Text>
+        </Pressable>
+      ) : null}
 
       {/* Log out */}
       <Pressable
@@ -136,5 +150,17 @@ const styles = StyleSheet.create({
   },
   disabled: {
     opacity: 0.6,
+  },
+  testButton: {
+    minHeight: 48,
+    borderRadius: 12,
+    backgroundColor: authColors.button,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  testButtonText: {
+    fontSize: 18,
+    fontWeight: "bold",
+    color: authColors.white,
   },
 });
