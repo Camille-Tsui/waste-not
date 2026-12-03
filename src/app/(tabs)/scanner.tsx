@@ -8,13 +8,14 @@ import { AppButton } from '../../components/AppButton';
 import { EmptyState } from '../../components/EmptyState';
 import { useTheme, spacing, radius, borders } from '../../theme';
 import { FoodCategory, CATEGORY_KEYWORDS} from '../../lib/foodCategory'
-import mockRecipt from '../../../mockData/mockRecipt3.json'
+import mockRecipt from '../../../mockData/mockRecipt2.json'
 
 const USE_MOCK = true; //For testing
 
 interface Item {
   name: string;
   quantity: number;
+  units?: string;
   category: string | null;
   datePurchased: string;
 }
@@ -101,7 +102,8 @@ function categorizeItem(description: string): FoodCategory {
       .filter((item:any) => item.type === 'food' || item.type === 'product' || !item.type ) // will store any item that is food, produce, or other (I added other just in case if it is food for some reason)
       .map((item: any) => ({
         name: item.description,
-        quantity: Number.isInteger(item.quantity) ? item.quantity : 1, // Some items mesaured by weight create decimal points, this will set it to 1
+        quantity: Math.round(item.quantity * 100) / 100, // Makes sure number is rounded to 2 decimal points if float
+        units: item.unit_of_measure?.toLowerCase() === 'ea' ? null : (item.unit_of_measure ?? null), // gets the units if there is, puts nothing if the unit is ea 
         category: categorizeItem(item.description ?? ''),
         datePurchased: data.date
       }))
@@ -196,7 +198,7 @@ const takePicture = async () => {
               <Entypo name="cross" size={20} color={colors.danger} />
             </Pressable>
             <AppText variant="body" style={{ flex: 1 }}>
-              {item.quantity ?? 1} {item.name}
+              {item.quantity ?? 1} {item.units} {item.name}
             </AppText>
             {item.category ? <AppText variant="caption">{item.category}</AppText> : null}
           </View>
