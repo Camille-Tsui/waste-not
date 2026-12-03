@@ -1,16 +1,14 @@
-import { ScrollView, Text, Button } from "react-native";
 import { useRouter } from "expo-router";
+import { Screen } from "../../../components/Screen";
+import { AppText } from "../../../components/AppText";
+import { AppButton } from "../../../components/AppButton";
 
 export default function AddItem() {
   const router = useRouter();
 
   return (
-    <ScrollView
-      contentInsetAdjustmentBehavior="automatic"
-      contentContainerStyle={{ padding: 24, gap: 12 }}
-    >
-      <Text style={{ fontSize: 22, fontWeight: "bold" }}>Add Item</Text>
-      <Button title="Save" onPress={() => router.back()} />
-    </ScrollView>
+    <Screen title="Add Item" showBack>
+      <AppButton label="Save" onPress={() => router.back()} />
+    </Screen>
   );
 }

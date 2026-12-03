@@ -1,20 +1,16 @@
 import { useState } from "react";
-import {
-  View,
-  Text,
-  Pressable,
-  ActivityIndicator,
-  ScrollView,
-  KeyboardAvoidingView,
-  Platform,
-} from "react-native";
-import { Link } from "expo-router";
+import { KeyboardAvoidingView, Platform, View } from "react-native";
+import { useRouter } from "expo-router";
 import { useForm, Controller } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useAuth } from "../../context/AuthContext";
 import FormField from "../../components/FormField";
-import { authStyles } from "../../components/authStyles";
+import { Screen } from "../../components/Screen";
+import { Logo } from "../../components/Logo";
+import { AppText } from "../../components/AppText";
+import { AppButton } from "../../components/AppButton";
+import { useTheme, spacing, radius, borders } from "../../theme";
 
 // Validation rules for the form
 const loginSchema = z.object({
@@ -30,6 +26,8 @@ type LoginForm = z.infer<typeof loginSchema>;
 
 export default function Login() {
   const { signIn } = useAuth();
+  const router = useRouter();
+  const { colors } = useTheme();
   const [formError, setFormError] = useState<string | null>(null);
 
   const {
@@ -53,15 +51,11 @@ export default function Login() {
 
   return (
     <KeyboardAvoidingView
-      style={authStyles.screen}
+      style={{ flex: 1 }}
       behavior={Platform.OS === "ios" ? "padding" : undefined}
     >
-      <ScrollView
-        contentContainerStyle={authStyles.container}
-        keyboardShouldPersistTaps="handled"
-      >
-        <Text style={authStyles.logo}>Waste Not</Text>
-        <Text style={authStyles.title}>Log In</Text>
+      <Screen logo={false} centered contentContainerStyle={{ gap: spacing.lg }}>
+        <Logo />
 
         <Controller
           control={control}
@@ -102,30 +96,35 @@ export default function Login() {
         />
 
         {formError ? (
-          <Text style={authStyles.formError}>{formError}</Text>
+          <View
+            accessibilityRole="alert"
+            style={{
+              backgroundColor: colors.foreground,
+              borderColor: colors.danger,
+              borderWidth: borders.width,
+              borderRadius: radius.md,
+              padding: spacing.md,
+            }}
+          >
+            <AppText variant="chip" style={{ textAlign: "center" }}>
+              {formError}
+            </AppText>
+          </View>
         ) : null}
 
-        <Pressable
-          style={[authStyles.button, isSubmitting && authStyles.buttonDisabled]}
+        <AppButton
+          label="Log In"
+          loading={isSubmitting}
           onPress={() => handleSubmit(onSubmit)()}
-          disabled={isSubmitting}
-          accessibilityRole="button"
-          accessibilityLabel="Log in"
-        >
-          {isSubmitting ? (
-            <ActivityIndicator color="#FFFFFF" />
-          ) : (
-            <Text style={authStyles.buttonText}>Log In</Text>
-          )}
-        </Pressable>
+        />
 
-        <View style={authStyles.linkRow}>
-          <Text style={authStyles.linkText}>No account yet?</Text>
-          <Link href="/signup" style={authStyles.link}>
-            Create one
-          </Link>
-        </View>
-      </ScrollView>
+        <AppButton
+          label="Create an Account"
+          variant="secondary"
+          size="small"
+          onPress={() => router.push("/signup")}
+        />
+      </Screen>
     </KeyboardAvoidingView>
   );
 }

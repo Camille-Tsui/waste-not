@@ -1,7 +1,13 @@
 import { useRef, useState } from 'react';
-import { Button, View, Text, StyleSheet, ActivityIndicator, ScrollView } from 'react-native';
+import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
+import { Entypo, Ionicons } from '@expo/vector-icons';
 import { CameraView, useCameraPermissions, CameraType } from 'expo-camera';
 import mockRecipt from '../../../mockRecipt2.json'
+import { Screen } from '../../components/Screen';
+import { AppText } from '../../components/AppText';
+import { AppButton } from '../../components/AppButton';
+import { EmptyState } from '../../components/EmptyState';
+import { useTheme, spacing, radius, borders } from '../../theme';
 
 const USE_MOCK = true; //For testing
 
@@ -16,6 +22,8 @@ interface ScannedReceipt {
 }
 
 export default function Scanner() {
+  const { colors } = useTheme();
+
   // camera variables
   const [facing, setFacing] = useState<CameraType>('back');
   const [permission, requestPermission] = useCameraPermissions();
@@ -88,16 +96,22 @@ export default function Scanner() {
 
   // Camera permissions are still loading.
   if (!permission) {
-    return <View />;
+    return <Screen title="Receipt Scanner" scroll={false} />;
   }
 
   // Camera permissions are not granted yet.
   if (!permission.granted) {
     return (
-      <View style={styles.container}>
-        <Text>We need your permission to show the camera</Text>
-        <Button onPress={requestPermission} title="grant permission" />
-      </View>
+      <Screen title="Receipt Scanner" centered>
+        <EmptyState
+          icon="camera-outline"
+          title="We need your permission to show the camera"
+          actionLabel="Allow camera"
+          onAction={() => {
+            requestPermission();
+          }}
+        />
+      </Screen>
     );
   }
 
@@ -124,52 +138,101 @@ const takePicture = async () => {
   // when the API is still scanning
   if (loading) {
     return (
-      <View style={styles.container}>
-        <ActivityIndicator size="large" />
-        <Text>Scanning receipt...</Text>
-      </View>
+      <Screen title="Receipt Scanner" centered>
+        <ActivityIndicator size="large" color={colors.primary} />
+        <AppText style={{ textAlign: 'center' }}>Scanning receipt...</AppText>
+      </Screen>
     );
   }
 
   // after recipt is scanned render the list
-if (receipt) {
+  if (receipt) {
     return (
-      <View style={styles.container}>
-        <ScrollView>
-          <Text>
-            Scanned Items:
-          </Text>
-          {receipt.items.map((item, index) => (
-            <View key={index} style={{ marginBottom: 12 }}>
-              <Text style={{ fontSize: 16 }}>
-                {item.name} {item.quantity ? `(x${item.quantity})` : ''}
-              </Text>
-              {item.category && (
-                <Text style={{ color: 'gray' }}>
-                  Category: {item.category}
-                </Text>
-              )}
-            </View>
-          ))}
-        </ScrollView>
-        <Button title="Rescan" onPress={() => setReceipt(null)} />
-      </View>
+      <Screen title="Scanned Items">
+        {receipt.items.length === 0 ? (
+          <AppText>No items found on this receipt.</AppText>
+        ) : null}
+
+        {receipt.items.map((item, index) => (
+          <View
+            key={index}
+            style={{
+              flexDirection: 'row',
+              alignItems: 'center',
+              minHeight: 56,
+              paddingRight: spacing.md,
+              backgroundColor: colors.foreground,
+              borderColor: colors.border,
+              borderWidth: borders.width,
+              borderRadius: radius.md,
+            }}
+          >
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={`Remove ${item.name}`}
+              onPress={() =>
+                setReceipt((r) => (r ? { items: r.items.filter((_, i) => i !== index) } : r))
+              }
+              style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}
+            >
+              <Entypo name="cross" size={20} color={colors.danger} />
+            </Pressable>
+            <AppText variant="body" style={{ flex: 1 }}>
+              {item.quantity ?? 1} {item.name}
+            </AppText>
+            {item.category ? <AppText variant="caption">{item.category}</AppText> : null}
+          </View>
+        ))}
+
+        <AppButton label="Rescan" variant="secondary" onPress={() => setReceipt(null)} />
+      </Screen>
     );
   }
 
   //when recipt is not scanned render the camera
   return (
-    <View style={styles.container}>
-      <CameraView style={styles.camera} ref={ref} facing={facing} />
-      <View>
-        <Button title='Take Picture' onPress={takePicture}/>
-        <Button title='flip' onPress={toggleCameraFacing}/>
+    <Screen title="Receipt Scanner" scroll={false}>
+      <View
+        style={{
+          flex: 1,
+          paddingHorizontal: spacing.lg,
+          paddingBottom: spacing.lg,
+          gap: spacing.lg,
+        }}
+      >
+        <View
+          style={{
+            flex: 1,
+            overflow: 'hidden',
+            borderRadius: radius.lg,
+            borderWidth: borders.width,
+            borderColor: colors.border,
+            backgroundColor: colors.foreground,
+          }}
+        >
+          <CameraView style={StyleSheet.absoluteFill} ref={ref} facing={facing} />
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Flip camera"
+            onPress={toggleCameraFacing}
+            style={{
+              position: 'absolute',
+              top: spacing.sm,
+              right: spacing.sm,
+              width: 44,
+              height: 44,
+              borderRadius: radius.full,
+              alignItems: 'center',
+              justifyContent: 'center',
+              backgroundColor: colors.foreground,
+            }}
+          >
+            <Ionicons name="camera-reverse-outline" size={24} color={colors.text} />
+          </Pressable>
+        </View>
+
+        <AppButton label="Scan" accessibilityLabel="Scan receipt" onPress={takePicture} />
       </View>
-    </View>
+    </Screen>
   );
 }
-
-const styles = StyleSheet.create({
-  container: { flex: 1 },
-  camera: { flex: 1}
-});
