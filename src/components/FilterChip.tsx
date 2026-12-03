@@ -6,16 +6,18 @@ export function FilterChip({
   label,
   selected,
   onPress,
+  accessibilityLabel,
 }: {
   label: string;
   selected: boolean;
   onPress: () => void;
+  accessibilityLabel?: string; // defaults to "<label> filter"
 }) {
   const { colors } = useTheme();
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={`${label} filter`}
+      accessibilityLabel={accessibilityLabel ?? `${label} filter`}
       accessibilityState={{ selected }}
       hitSlop={{ top: 4, bottom: 4, left: 2, right: 2 }}
       onPress={onPress}

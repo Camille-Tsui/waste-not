@@ -10,15 +10,16 @@ import { useTheme, spacing } from "../theme";
 type ScreenProps = {
   title?: string;
   showBack?: boolean;
-  headerRight?: ReactNode; 
-  headerBottom?: ReactNode; 
-  logo?: boolean; 
-  scroll?: boolean; 
+  headerRight?: ReactNode; // sits on the title row, e.g. an "Add +" button
+  headerBottom?: ReactNode; // fixed area under the title, e.g. search + filter chips
+  logo?: boolean; // the WasteNot logo at the top (default true)
+  scroll?: boolean; // false when the child is its own list (FlatList)
   centered?: boolean;
   contentContainerStyle?: StyleProp<ViewStyle>;
   children?: ReactNode;
 };
 
+// Every screen: logo on top, optional Back link, Bowlby One title, then the body.
 export function Screen({
   title,
   showBack,
@@ -81,6 +82,7 @@ export function Screen({
       {scroll ? (
         <ScrollView
           keyboardShouldPersistTaps="handled"
+          keyboardDismissMode="on-drag"
           style={{ flex: 1 }}
           contentContainerStyle={[
             {
