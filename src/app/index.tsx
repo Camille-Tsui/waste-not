@@ -5,5 +5,5 @@ import { useAuth } from "../context/AuthContext";
 export default function Index() {
   const { session } = useAuth();
 
-  return <Redirect href={session ? "/scanner" : "/login"} />;
+  return <Redirect href={session ? "/pantry" : "/login"} />;
 }
