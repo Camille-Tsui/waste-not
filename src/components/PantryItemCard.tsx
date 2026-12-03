@@ -5,16 +5,24 @@ import { StatusChip } from "./StatusChip";
 import { CategoryIcon } from "./CategoryIcon";
 import { useTheme, spacing, radius, borders } from "../theme";
 import { formatQuantity, PantryItem } from "../lib/pantry";
-import { formatExpiryDate, getFreshnessStatus, statusLabel } from "../lib/freshness";
+import {
+  formatExpiryDate,
+  getFreshnessStatus,
+  statusLabel,
+} from "../lib/freshness";
 
 export function PantryItemCard({
   item,
   onPress,
   onEdit,
+  onMore,
 }: {
   item: PantryItem;
   onPress: () => void;
   onEdit: () => void;
+  // Optional (#9): when given, the pencil becomes a "more" (⋯) button
+  // that opens the Edit / Mark as used / Remove menu.
+  onMore?: () => void;
 }) {
   const { colors } = useTheme();
   const status = getFreshnessStatus(item.expiryDate);
@@ -24,9 +32,15 @@ export function PantryItemCard({
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={`${formatQuantity(item)} ${item.name}, ${label}, expires ${formatExpiryDate(item.expiryDate)}`}
-      accessibilityActions={[{ name: "edit", label: `Edit ${item.name}` }]}
+      accessibilityActions={[
+        { name: "edit", label: `Edit ${item.name}` },
+        ...(onMore
+          ? [{ name: "more", label: `More actions for ${item.name}` }]
+          : []),
+      ]}
       onAccessibilityAction={(e: { nativeEvent: { actionName: string } }) => {
         if (e.nativeEvent.actionName === "edit") onEdit();
+        if (e.nativeEvent.actionName === "more") onMore?.();
       }}
       onPress={onPress}
       style={({ pressed }) => ({
@@ -53,14 +67,35 @@ export function PantryItemCard({
         <AppText variant="caption">{formatExpiryDate(item.expiryDate)}</AppText>
       </View>
 
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={`Edit ${item.name}`}
-        onPress={onEdit}
-        style={{ width: 44, height: 44, alignItems: "center", justifyContent: "center" }}
-      >
-        <Ionicons name="pencil" size={20} color={colors.text} />
-      </Pressable>
+      {onMore ? (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={`More actions for ${item.name}`}
+          onPress={onMore}
+          style={{
+            width: 44,
+            height: 44,
+            alignItems: "center",
+            justifyContent: "center",
+          }}
+        >
+          <Ionicons name="ellipsis-vertical" size={20} color={colors.text} />
+        </Pressable>
+      ) : (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={`Edit ${item.name}`}
+          onPress={onEdit}
+          style={{
+            width: 44,
+            height: 44,
+            alignItems: "center",
+            justifyContent: "center",
+          }}
+        >
+          <Ionicons name="pencil" size={20} color={colors.text} />
+        </Pressable>
+      )}
     </Pressable>
   );
 }

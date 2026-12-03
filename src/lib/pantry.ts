@@ -1,5 +1,8 @@
-
 import { supabase } from "../../lib/supabase";
+import {
+  cancelExpiryReminder,
+  scheduleExpiryReminder,
+} from "../../lib/notifications";
 import { addDays } from "./freshness";
 
 // ---- Testing switch ---------------------------------------------------------
@@ -20,16 +23,19 @@ export type PantryItem = {
   quantity: number;
   unit: string | null;
   storageLocation: string | null;
-  expiryDate: string; 
+  expiryDate: string;
 };
 
 export function categoryLabel(category: Category): string {
   return category.charAt(0).toUpperCase() + category.slice(1);
 }
 
-export function formatQuantity(item: Pick<PantryItem, "quantity" | "unit">): string {
+export function formatQuantity(
+  item: Pick<PantryItem, "quantity" | "unit">,
+): string {
   const q = String(Number(item.quantity));
-  const unit = item.unit && item.unit.toLowerCase() !== "pcs" ? ` ${item.unit}` : "";
+  const unit =
+    item.unit && item.unit.toLowerCase() !== "pcs" ? ` ${item.unit}` : "";
   return `${q}${unit}`;
 }
 
@@ -53,8 +59,16 @@ function mockItems(): PantryItem[] {
     quantity: number,
     days: number,
     unit: string | null = null,
-    storageLocation: string | null = null
-  ): PantryItem => ({ id, name, category, quantity, unit, storageLocation, expiryDate: addDays(days) });
+    storageLocation: string | null = null,
+  ): PantryItem => ({
+    id,
+    name,
+    category,
+    quantity,
+    unit,
+    storageLocation,
+    expiryDate: addDays(days),
+  });
 
   return [
     item("1", "Milk", "other", 1, -2, "L", "Fridge"),
@@ -93,4 +107,42 @@ export async function getPantryItem(id?: string): Promise<PantryItem | null> {
     .maybeSingle();
   if (error) throw new Error(error.message);
   return data ? toPantryItem(data) : null;
+}
+
+// ---- Mark as used / Remove / Undo (#9) --------------------------------------
+// Items are never deleted: only their status changes ("soft delete").
+// That keeps "Undo" simple: set the status back to "active".
+
+type ItemStatus = "active" | "used" | "removed";
+
+async function setItemStatus(id: string, status: ItemStatus) {
+  if (USE_MOCK_DATA) return; // nothing to save in mock mode
+  const { error } = await supabase
+    .from("pantry_items")
+    .update({ status })
+    .eq("id", id);
+  if (error) throw new Error(error.message);
+}
+
+// Reminder errors should never block the main action, so they are ignored
+const ignore = () => {};
+
+export async function markItemUsed(item: PantryItem) {
+  await setItemStatus(item.id, "used");
+  await cancelExpiryReminder(item.id).catch(ignore);
+}
+
+export async function removeItem(item: PantryItem) {
+  await setItemStatus(item.id, "removed");
+  await cancelExpiryReminder(item.id).catch(ignore);
+}
+
+// Undo: put the item back in the pantry and re-create its reminder
+export async function restoreItem(item: PantryItem) {
+  await setItemStatus(item.id, "active");
+  await scheduleExpiryReminder({
+    id: item.id,
+    name: item.name,
+    expiry_date: item.expiryDate,
+  }).catch(ignore);
 }
