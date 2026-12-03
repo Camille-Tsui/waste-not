@@ -1,0 +1,66 @@
+import { Pressable, View } from "react-native";
+import { Ionicons } from "@expo/vector-icons";
+import { AppText } from "./AppText";
+import { StatusChip } from "./StatusChip";
+import { CategoryIcon } from "./CategoryIcon";
+import { useTheme, spacing, radius, borders } from "../theme";
+import { formatQuantity, PantryItem } from "../lib/pantry";
+import { formatExpiryDate, getFreshnessStatus, statusLabel } from "../lib/freshness";
+
+export function PantryItemCard({
+  item,
+  onPress,
+  onEdit,
+}: {
+  item: PantryItem;
+  onPress: () => void;
+  onEdit: () => void;
+}) {
+  const { colors } = useTheme();
+  const status = getFreshnessStatus(item.expiryDate);
+  const label = statusLabel(item.expiryDate);
+
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={`${formatQuantity(item)} ${item.name}, ${label}, expires ${formatExpiryDate(item.expiryDate)}`}
+      accessibilityActions={[{ name: "edit", label: `Edit ${item.name}` }]}
+      onAccessibilityAction={(e: { nativeEvent: { actionName: string } }) => {
+        if (e.nativeEvent.actionName === "edit") onEdit();
+      }}
+      onPress={onPress}
+      style={({ pressed }) => ({
+        backgroundColor: colors.foreground,
+        borderColor: colors.border,
+        borderWidth: borders.width,
+        borderRadius: radius.md,
+        minHeight: 64,
+        paddingLeft: spacing.md,
+        flexDirection: "row",
+        alignItems: "center",
+        gap: spacing.sm,
+        opacity: pressed ? 0.85 : 1,
+      })}
+    >
+      <CategoryIcon category={item.category} />
+
+      <AppText variant="body" style={{ flex: 1 }}>
+        {formatQuantity(item)} {item.name}
+      </AppText>
+
+      <View style={{ alignItems: "flex-end", gap: spacing.xs }}>
+        <StatusChip status={status} label={label} />
+        <AppText variant="caption">{formatExpiryDate(item.expiryDate)}</AppText>
+      </View>
+
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={`Edit ${item.name}`}
+        onPress={onEdit}
+        style={{ width: 44, height: 44, alignItems: "center", justifyContent: "center" }}
+      >
+        <Ionicons name="pencil" size={20} color={colors.text} />
+      </Pressable>
+    </Pressable>
+  );
+}
