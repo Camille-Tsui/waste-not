@@ -81,6 +81,7 @@ export function Screen({
       {scroll ? (
         <ScrollView
           keyboardShouldPersistTaps="handled"
+          keyboardDismissMode="on-drag"
           style={{ flex: 1 }}
           contentContainerStyle={[
             {
