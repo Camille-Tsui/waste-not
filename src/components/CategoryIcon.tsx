@@ -15,11 +15,11 @@ export function iconKind(category?: string | null): IconKind {
   return "other";
 }
 
-//  meat       -> drumstick   (MaterialCommunityIcons)
-//  vegetable  -> apple       (MaterialCommunityIcons)
-//  grain      -> bread slice (MaterialCommunityIcons)
-//  dairy      -> milk        (Lucide)
-//  other      -> question-circle (FontAwesome)
+//  meat       -> drumstick   
+//  vegetable  -> apple       
+//  grain      -> bread slice 
+//  dairy      -> milk        
+//  other      -> question-circle 
 export function CategoryIcon({ category, size = 28 }: { category?: string | null; size?: number }) {
   const { colors } = useTheme();
   const kind = iconKind(category);
