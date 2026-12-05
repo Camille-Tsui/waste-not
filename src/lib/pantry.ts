@@ -26,6 +26,10 @@ export type PantryItem = {
   expiryDate: string;
 };
 
+export type ScannedPantryItem = Omit<PantryItem, "expiryDate"> & {
+  expiryDate: string | null;
+}
+
 // An item before it has an id (what the Add / Edit form produces, #8)
 export type NewPantryItem = Omit<PantryItem, "id">;
 

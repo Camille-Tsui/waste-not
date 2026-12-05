@@ -8,7 +8,8 @@ import { AppButton } from '../../components/AppButton';
 import { EmptyState } from '../../components/EmptyState';
 import { useTheme, spacing, radius, borders } from '../../theme';
 import { CATEGORY_KEYWORDS } from '../../lib/foodCategory'
-import { PantryItem, Category } from '../../lib/pantry';
+import { ScannedPantryItem, Category } from '../../lib/pantry';
+import { ScannedItemCard } from '../../components/ScannedItemCard';
 import mockRecipt from '../../../mockData/mockRecipt2.json'
 
 const USE_MOCK = true; //For testing
@@ -22,7 +23,7 @@ const USE_MOCK = true; //For testing
 // }
 
 interface ScannedReceipt {
-  items: PantryItem[];
+  items: ScannedPantryItem[];
 }
 
 export default function Scanner() {
@@ -156,6 +157,13 @@ const takePicture = async () => {
     console.log(receipt);
   };
 
+
+//Item card funcitons
+function handlePress(){
+
+}
+
+
   // when the API is still scanning
   if (loading) {
     return (
@@ -175,34 +183,39 @@ const takePicture = async () => {
         ) : null}
 
         {receipt.items.map((item, index) => (
-          <View
+          <ScannedItemCard
             key={index}
-            style={{
-              flexDirection: 'row',
-              alignItems: 'center',
-              minHeight: 56,
-              paddingRight: spacing.md,
-              backgroundColor: colors.foreground,
-              borderColor: colors.border,
-              borderWidth: borders.width,
-              borderRadius: radius.md,
-            }}
-          >
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={`Remove ${item.name}`}
-              onPress={() =>
-                setReceipt((r) => (r ? { items: r.items.filter((_, i) => i !== index) } : r))
-              }
-              style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}
-            >
-              <Entypo name="cross" size={20} color={colors.danger} />
-            </Pressable>
-            <AppText variant="body" style={{ flex: 1 }}>
-              {item.quantity ?? 1} {item.unit} {item.name}
-            </AppText>
-            {item.category ? <AppText variant="caption">{item.category}</AppText> : null}
-          </View>
+            item={item}
+            onPress={() => handlePress}
+            onEdit={() => handlePress}/>
+          // <View
+          //   key={index}
+          //   style={{
+          //     flexDirection: 'row',
+          //     alignItems: 'center',
+          //     minHeight: 56,
+          //     paddingRight: spacing.md,
+          //     backgroundColor: colors.foreground,
+          //     borderColor: colors.border,
+          //     borderWidth: borders.width,
+          //     borderRadius: radius.md,
+          //   }}
+          // >
+          //   <Pressable
+          //     accessibilityRole="button"
+          //     accessibilityLabel={`Remove ${item.name}`}
+          //     onPress={() =>
+          //       setReceipt((r) => (r ? { items: r.items.filter((_, i) => i !== index) } : r))
+          //     }
+          //     style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}
+          //   >
+          //     <Entypo name="cross" size={20} color={colors.danger} />
+          //   </Pressable>
+          //   <AppText variant="body" style={{ flex: 1 }}>
+          //     {item.quantity ?? 1} {item.unit} {item.name}
+          //   </AppText>
+          //   {item.category ? <AppText variant="caption">{item.category}</AppText> : null}
+          // </View>
         ))}
 
         <AppButton label="Rescan" variant="secondary" onPress={() => setReceipt(null)} />

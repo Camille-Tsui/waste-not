@@ -4,7 +4,7 @@ import { AppText } from "./AppText";
 import { StatusChip } from "./StatusChip";
 import { CategoryIcon } from "./CategoryIcon";
 import { useTheme, spacing, radius, borders } from "../theme";
-import { formatQuantity, PantryItem } from "../lib/pantry";
+import { formatQuantity, ScannedPantryItem } from "../lib/pantry";
 import {
   formatExpiryDate,
   getFreshnessStatus,
@@ -17,7 +17,7 @@ export function ScannedItemCard({
   onEdit,
   onMore,
 }: {
-  item: PantryItem;
+  item: ScannedPantryItem;
   onPress: () => void;
   onEdit: () => void;
   // Optional (#9): when given, the pencil becomes a "more" (⋯) button
@@ -25,13 +25,13 @@ export function ScannedItemCard({
   onMore?: () => void;
 }) {
   const { colors } = useTheme();
-  const status = getFreshnessStatus(item.expiryDate);
-  const label = statusLabel(item.expiryDate);
+  // const status = getFreshnessStatus(item.expiryDate);
+  // const label = statusLabel(item.expiryDate);
 
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={`${formatQuantity(item)} ${item.name}, ${label}, expires ${formatExpiryDate(item.expiryDate)}`}
+      // accessibilityLabel={`${formatQuantity(item)} ${item.name}, ${label}, expires ${formatExpiryDate(item.expiryDate)}`}
       accessibilityActions={[
         { name: "edit", label: `Edit ${item.name}` },
         ...(onMore
@@ -45,7 +45,7 @@ export function ScannedItemCard({
       onPress={onPress}
       style={({ pressed }) => ({
         backgroundColor: colors.foreground,
-        borderColor: "colors.border",
+        borderColor: colors.border,
         borderWidth: borders.width,
         borderRadius: radius.md,
         minHeight: 64,
@@ -63,8 +63,8 @@ export function ScannedItemCard({
       </AppText>
 
       <View style={{ alignItems: "flex-end", gap: spacing.xs }}>
-        <StatusChip status={status} label={label} />
-        <AppText variant="caption">{formatExpiryDate(item.expiryDate)}</AppText>
+        {/* <StatusChip status={status} label={label} /> */}
+        {/* <AppText variant="caption">{formatExpiryDate(item.expiryDate)}</AppText> */}
       </View>
 
       {onMore ? (
