@@ -1,7 +1,6 @@
 import Svg, { Path } from "react-native-svg";
 
-// The "milk" icon from Lucide (https://lucide.dev, ISC license), drawn with react-native-svg.
-// Same paths and stroke style as the Lucide icon, so it matches the rest of the family.
+
 export function MilkIcon({
   size = 24,
   color,
