@@ -25,7 +25,7 @@ create table if not exists public.pantry_items (
 
   -- Category drives the icon and the filter chips in the Pantry.
   category         text        not null default 'other'
-                               check (category in ('meat', 'vegetable', 'grain', 'other')),
+                               check (category in ('meat', 'vegetable', 'grain', 'dairy', 'other')),
 
   -- Amount and unit, e.g. 2 + 'L', 500 + 'g', 6 + 'pcs'
   quantity         numeric     not null default 1
@@ -101,3 +101,12 @@ create policy "Users can delete their own items"
 -- * "Remove" (#9): update status to 'removed' (Undo sets it back to
 --   'active') instead of deleting the row.
 -- ---------------------------------------------------------------------
+
+
+-- ---------------------------------------------------------------------
+-- 3. API access
+-- New Supabase projects don't expose new tables to the API automatically.
+-- Without this, the app gets "permission denied for table pantry_items".
+-- RLS above still limits every user to their own rows.
+-- ---------------------------------------------------------------------
+grant select, insert, update, delete on public.pantry_items to authenticated;

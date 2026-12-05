@@ -13,8 +13,8 @@ const USE_MOCK_DATA = false;
 const MOCK_EMPTY = false;
 // -----------------------------------------------------------------------------
 
-export type Category = "meat" | "vegetable" | "grain" | "other";
-export const CATEGORIES: Category[] = ["meat", "vegetable", "grain", "other"];
+export type Category = "meat" | "vegetable" | "grain" | "dairy" | "other";
+export const CATEGORIES: Category[] = ["meat", "vegetable", "grain", "dairy", "other"];
 
 export type PantryItem = {
   id: string;
@@ -25,6 +25,9 @@ export type PantryItem = {
   storageLocation: string | null;
   expiryDate: string;
 };
+
+// An item before it has an id (what the Add / Edit form produces, #8)
+export type NewPantryItem = Omit<PantryItem, "id">;
 
 export function categoryLabel(category: Category): string {
   return category.charAt(0).toUpperCase() + category.slice(1);
@@ -71,12 +74,12 @@ function mockItems(): PantryItem[] {
   });
 
   return [
-    item("1", "Milk", "other", 1, -2, "L", "Fridge"),
+    item("1", "Milk", "dairy", 1, -2, "L", "Fridge"),
     item("2", "Bread", "grain", 1, -1, null, "Pantry"),
     item("3", "Spinach", "vegetable", 1, 0, null, "Fridge"),
-    item("4", "Cheese", "other", 1, 1, null, "Fridge"),
+    item("4", "Cheese", "dairy", 1, 1, null, "Fridge"),
     item("5", "Chicken breast", "meat", 2, 2, null, "Freezer"),
-    item("6", "Yogurt", "other", 4, 3, null, "Fridge"),
+    item("6", "Yogurt", "dairy", 4, 3, null, "Fridge"),
     item("7", "Eggs", "other", 12, 4, null, "Fridge"),
     item("8", "Carrots", "vegetable", 3, 10, null, "Fridge"),
     item("9", "Rice", "grain", 500, 60, "g", "Pantry"),
@@ -142,6 +145,71 @@ export async function restoreItem(item: PantryItem) {
   await setItemStatus(item.id, "active");
   await scheduleExpiryReminder({
     id: item.id,
+    name: item.name,
+    expiry_date: item.expiryDate,
+  }).catch(ignore);
+}
+
+// ---- Saving from the Add / Edit form (#8) -----------------------------------
+
+const MOCK_SAVE_MESSAGE =
+  "Saving is switched off while USE_MOCK_DATA is true. Set it to false in src/lib/pantry.ts.";
+
+// PantryItem (camelCase) -> database columns (snake_case).
+// user_id is not sent: the table fills it in with the logged-in user.
+function toRow(item: NewPantryItem) {
+  return {
+    name: item.name,
+    category: item.category,
+    quantity: item.quantity,
+    unit: item.unit,
+    storage_location: item.storageLocation,
+    expiry_date: item.expiryDate,
+  };
+}
+
+// Adds several items in one request. #12 (Scanned Items, "save all") can use this.
+export async function createPantryItems(items: NewPantryItem[]): Promise<void> {
+  if (items.length === 0) return;
+  if (USE_MOCK_DATA) throw new Error(MOCK_SAVE_MESSAGE);
+
+  const { data, error } = await supabase
+    .from("pantry_items")
+    .insert(items.map(toRow))
+    .select("id, name, expiry_date");
+  if (error) throw new Error(error.message);
+
+  // Expiry reminders (#14): one per new item. Reminder errors never block saving.
+  await Promise.all(
+    (data ?? []).map((row) =>
+      scheduleExpiryReminder({
+        id: String(row.id),
+        name: row.name,
+        expiry_date: row.expiry_date,
+      }).catch(ignore),
+    ),
+  );
+}
+
+export function createPantryItem(item: NewPantryItem): Promise<void> {
+  return createPantryItems([item]);
+}
+
+export async function updatePantryItem(id: string, item: NewPantryItem): Promise<void> {
+  if (USE_MOCK_DATA) throw new Error(MOCK_SAVE_MESSAGE);
+
+  const { data, error } = await supabase
+    .from("pantry_items")
+    .update(toRow(item))
+    .eq("id", id)
+    .select("id");
+  if (error) throw new Error(error.message);
+  // Row Level Security hides rows that aren't yours, so "nothing updated" means not found
+  if (!data || data.length === 0) throw new Error("Couldn't save: this item no longer exists.");
+
+  // The expiry date may have changed, so replace the reminder (it also cancels the old one)
+  await scheduleExpiryReminder({
+    id,
     name: item.name,
     expiry_date: item.expiryDate,
   }).catch(ignore);
