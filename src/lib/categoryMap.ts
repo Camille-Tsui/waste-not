@@ -1,5 +1,4 @@
-// Camille's receipt parser (lib/foodCategory.ts) uses its own names: meat / produce / grains /
-// dairy / other. The database (and the Pantry) use: meat / vegetable / grain / dairy / other.
+
 // Use this when saving scanned items (#12). The names for meat, dairy and other are the same.
 import type { FoodCategory } from "./foodCategory";
 import type { Category } from "./pantry";
