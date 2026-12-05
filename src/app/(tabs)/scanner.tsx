@@ -7,21 +7,22 @@ import { AppText } from '../../components/AppText';
 import { AppButton } from '../../components/AppButton';
 import { EmptyState } from '../../components/EmptyState';
 import { useTheme, spacing, radius, borders } from '../../theme';
-import { FoodCategory, CATEGORY_KEYWORDS} from '../../lib/foodCategory'
+import { CATEGORY_KEYWORDS } from '../../lib/foodCategory'
+import { PantryItem, Category } from '../../lib/pantry';
 import mockRecipt from '../../../mockData/mockRecipt2.json'
 
 const USE_MOCK = true; //For testing
 
-interface Item {
-  name: string;
-  quantity: number;
-  units?: string;
-  category: string | null;
-  datePurchased: string;
-}
+// interface Item {
+//   name: string;
+//   quantity: number;
+//   units?: string;
+//   category: string | null;
+//   datePurchased: string;
+// }
 
 interface ScannedReceipt {
-  items: Item[];
+  items: PantryItem[];
 }
 
 export default function Scanner() {
@@ -84,12 +85,12 @@ export default function Scanner() {
 // PARSING
 
 // checks if item name matches any of the categorys and puts it into that category
-function categorizeItem(description: string): FoodCategory {
+function categorizeItem(description: string): Category {
   const lower = description.toLowerCase();
 
   for (const [category, keywords] of Object.entries(CATEGORY_KEYWORDS)) {
     if (keywords.some((kw) => lower.includes(kw))) {
-      return category as FoodCategory;
+      return category as Category;
     }
   }
   return 'other';
@@ -103,7 +104,7 @@ function categorizeItem(description: string): FoodCategory {
       .map((item: any) => ({
         name: item.description,
         quantity: Math.round(item.quantity * 100) / 100, // Makes sure number is rounded to 2 decimal points if float
-        units: item.unit_of_measure?.toLowerCase() === 'ea' ? null : (item.unit_of_measure ?? null), // gets the units if there is, puts nothing if the unit is ea 
+        unit: item.unit_of_measure?.toLowerCase() === 'ea' ? null : (item.unit_of_measure ?? null), // gets the units if there is, puts nothing if the unit is ea 
         category: categorizeItem(item.description ?? ''),
         datePurchased: data.date
       }))
@@ -198,7 +199,7 @@ const takePicture = async () => {
               <Entypo name="cross" size={20} color={colors.danger} />
             </Pressable>
             <AppText variant="body" style={{ flex: 1 }}>
-              {item.quantity ?? 1} {item.units} {item.name}
+              {item.quantity ?? 1} {item.unit} {item.name}
             </AppText>
             {item.category ? <AppText variant="caption">{item.category}</AppText> : null}
           </View>

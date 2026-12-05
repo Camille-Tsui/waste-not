@@ -1,6 +1,8 @@
-export type FoodCategory = 'meat' | 'produce' | 'grains' | 'dairy' | 'other';
+import { Category } from "./pantry";
 
-export const CATEGORY_KEYWORDS: Record<Exclude<FoodCategory, 'other'>, string[]> = {
+
+
+export const CATEGORY_KEYWORDS: Record<Exclude<Category, 'other'>, string[]> = {
   meat: [
     // Poultry
     'chicken', 'chkn', 'chk', 'breast', 'brst', 'thigh', 'wing', 'drumstick',
@@ -15,7 +17,7 @@ export const CATEGORY_KEYWORDS: Record<Exclude<FoodCategory, 'other'>, string[]>
     'haddock', 'halibut', 'trout', 'crab', 'lobster', 'scallop', 'mussel',
     'clam', 'oyster', 'calamari', 'squid', 'anchovy', 'sardine', 'seafood', 'fillet'
   ],
-  produce: [
+  vegetable: [
     // Leafy Greens & Salad
     'spinach', 'spnch', 'lettuce', 'romaine', 'kale', 'arugula', 'chard',
     'cabbage', 'coleslaw', 'slaw', 'salad', 'greens', 'spring mix', 'bok choy',
@@ -37,7 +39,7 @@ export const CATEGORY_KEYWORDS: Record<Exclude<FoodCategory, 'other'>, string[]>
     'melon', 'watermelon', 'cantaloupe', 'honeydew', 'cherry', 'cherries',
     'pomegranate', 'fig', 'date', 'coconut', 'fruit'
   ],
-  grains: [
+  grain: [
     // Bread & Bakery
     'bread', 'brd', 'loaf', 'sourdough', 'baguette', 'ciabatta', 'brioche',
     'rye', 'multigrain', 'whole wheat', 'w/w', 'white bread', 'bun', 'buns',
