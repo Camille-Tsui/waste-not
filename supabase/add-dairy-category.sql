@@ -1,13 +1,10 @@
--- =====================================================================
--- Adds the 'dairy' category to pantry_items (requested by Camille).
+
 -- The table only allows meat / vegetable / grain / other, so saving a
 -- 'dairy' item fails until you run this ONCE.
---
--- How to use: Supabase dashboard -> SQL Editor -> New query ->
--- paste this whole file -> Run. Safe to run twice.
--- =====================================================================
 
--- 1. Remove the old category rule (whatever it was named)
+
+
+
 do $$
 declare c record;
 begin
@@ -35,7 +32,7 @@ where conrelid = 'public.pantry_items'::regclass
   and pg_get_constraintdef(oid) like '%category%';
 
 -- ---------------------------------------------------------------------
--- OPTIONAL: move your existing test items into the new category.
+-- TEST:
 -- Paste YOUR user id (Authentication -> Users -> User UID) and uncomment:
 --
 -- update public.pantry_items
