@@ -10,6 +10,17 @@ import {
   getFreshnessStatus,
   statusLabel,
 } from "../lib/freshness";
+// import { Controller, useForm } from "react-hook-form";
+// import { zodResolver } from "@hookform/resolvers/zod";
+// import { z } from "zod";
+// import { DateField } from "./DateField";
+// import { AppButton } from "./AppButton";
+// import { itemSchema } from "../lib/itemForm";
+
+// const dateOnlySchema = itemSchema.pick({ expiryDate: true });
+// type DateOnlyValues = z.infer<typeof dateOnlySchema>;
+
+
 
 export function ScannedItemCard({
   item,

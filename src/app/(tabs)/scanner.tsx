@@ -11,6 +11,8 @@ import { CATEGORY_KEYWORDS } from '../../lib/foodCategory'
 import { ScannedPantryItem, Category } from '../../lib/pantry';
 import { ScannedItemCard } from '../../components/ScannedItemCard';
 import mockRecipt from '../../../mockData/mockRecipt2.json'
+import { useFocusEffect, useRouter } from "expo-router";
+import { ItemForm } from '../../components/ItemForm';
 
 const USE_MOCK = true; //For testing
 
@@ -27,6 +29,7 @@ interface ScannedReceipt {
 }
 
 export default function Scanner() {
+  const router = useRouter();
   const { colors } = useTheme();
 
   // camera variables
@@ -40,6 +43,8 @@ export default function Scanner() {
   const [items, setItems] = useState<string[]>([]);
   const [receipt, setReceipt] = useState<ScannedReceipt | null>(null);
   const [loading, setLoading] = useState(false);
+
+  const [editingItem, setEditingItem] = useState<ScannedPantryItem | null>(null);
 
   // API stuff
   const url = 'https://api.veryfi.com/api/v8/partner/documents'; //api url
@@ -163,6 +168,12 @@ function handlePress(){
 
 }
 
+const goToEdit = (item: ScannedPantryItem) =>
+    router.push({ pathname: "/pantry/edit-item", params: {
+      //  id: item.id 
+      scannedItem: JSON.stringify(item)
+      } });
+
 
   // when the API is still scanning
   if (loading) {
@@ -173,6 +184,28 @@ function handlePress(){
       </Screen>
     );
   }
+
+if (editingItem) {
+  return (
+    <Screen>
+      <ItemForm
+        initialValues={{
+          name: editingItem.name,
+          category: editingItem.category,
+          expiryDate: editingItem.expiryDate ?? "",
+          quantity: String(editingItem.quantity),
+          unit: editingItem.unit ?? "",
+          storageLocation: editingItem.storageLocation ?? "",
+        }}
+        submitLabel="Done"
+        onSubmit={async (values) => {
+          console.log("Submitted values:", values);
+          setEditingItem(null);
+        }}
+        />
+    </Screen>
+  )
+}
 
   // after recipt is scanned render the list
   if (receipt) {
@@ -187,41 +220,15 @@ function handlePress(){
             key={index}
             item={item}
             onPress={() => handlePress}
-            onEdit={() => handlePress}/>
-          // <View
-          //   key={index}
-          //   style={{
-          //     flexDirection: 'row',
-          //     alignItems: 'center',
-          //     minHeight: 56,
-          //     paddingRight: spacing.md,
-          //     backgroundColor: colors.foreground,
-          //     borderColor: colors.border,
-          //     borderWidth: borders.width,
-          //     borderRadius: radius.md,
-          //   }}
-          // >
-          //   <Pressable
-          //     accessibilityRole="button"
-          //     accessibilityLabel={`Remove ${item.name}`}
-          //     onPress={() =>
-          //       setReceipt((r) => (r ? { items: r.items.filter((_, i) => i !== index) } : r))
-          //     }
-          //     style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}
-          //   >
-          //     <Entypo name="cross" size={20} color={colors.danger} />
-          //   </Pressable>
-          //   <AppText variant="body" style={{ flex: 1 }}>
-          //     {item.quantity ?? 1} {item.unit} {item.name}
-          //   </AppText>
-          //   {item.category ? <AppText variant="caption">{item.category}</AppText> : null}
-          // </View>
+            onEdit={() => setEditingItem(item)}/>
         ))}
 
         <AppButton label="Rescan" variant="secondary" onPress={() => setReceipt(null)} />
       </Screen>
     );
   }
+
+  
 
   //when recipt is not scanned render the camera
   return (
