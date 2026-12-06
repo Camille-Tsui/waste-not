@@ -16,7 +16,7 @@ import { createPantryItem } from '../../lib/pantry';
 import { toPayload } from '../../lib/itemForm';
 
 import mockRecipt from '../../../mockData/mockRecipt.json'
-const USE_MOCK = false; //Turn on for testing without using API
+const USE_MOCK = true; //Turn on for testing without using API
 
 interface ScannedReceipt {
   items: ScannedPantryItem[];
