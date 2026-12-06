@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
-import { Entypo, Ionicons } from '@expo/vector-icons';
+import { Ionicons } from '@expo/vector-icons';
 import { CameraView, useCameraPermissions, CameraType } from 'expo-camera';
 import { Screen } from '../../components/Screen';
 import { AppText } from '../../components/AppText';
@@ -10,19 +10,14 @@ import { useTheme, spacing, radius, borders } from '../../theme';
 import { CATEGORY_KEYWORDS } from '../../lib/foodCategory'
 import { ScannedPantryItem, Category } from '../../lib/pantry';
 import { ScannedItemCard } from '../../components/ScannedItemCard';
-import mockRecipt from '../../../mockData/mockRecipt2.json'
-import { useFocusEffect, useRouter } from "expo-router";
+import {  useRouter } from "expo-router";
 import { ItemForm } from '../../components/ItemForm';
+import { createPantryItem } from '../../lib/pantry';
+import { Alert } from 'react-native';
+import { toPayload } from '../../lib/itemForm';
 
+import mockRecipt from '../../../mockData/mockRecipt.json'
 const USE_MOCK = true; //For testing
-
-// interface Item {
-//   name: string;
-//   quantity: number;
-//   units?: string;
-//   category: string | null;
-//   datePurchased: string;
-// }
 
 interface ScannedReceipt {
   items: ScannedPantryItem[];
@@ -173,6 +168,34 @@ function removeItem(index: number) {
   setReceipt((r) => (r ? { items: r.items.filter((_, i) => i !== index) } : r))
 }
 
+function saveItems() {
+  if (!receipt) {
+    return "Error: No items found."
+  }
+
+  const hasMissingExpiry = receipt.items.find((item) => !item.expiryDate);
+
+  if (hasMissingExpiry) {
+      Alert.alert("Missing Expiry Date", `Please add an expiry date for ${hasMissingExpiry.name}.`);
+    return;
+  }
+  else {
+    // saving all items
+    for (const item of receipt.items) {
+      createPantryItem(
+        toPayload({
+          ...item,
+          quantity: String(item.quantity),
+          unit: item.unit ?? "",
+          storageLocation: item.storageLocation ?? "",
+          expiryDate: item.expiryDate!,
+        })
+      )
+    }
+    setReceipt(null)
+    router.push("./pantry");
+  }
+}
 
 
   // when the API is still scanning
@@ -229,12 +252,13 @@ if (editingItem) {
   )
 }
 
+
   // after recipt is scanned render the list
   if (receipt) {
     return (
       <Screen title="Scanned Items">
         {receipt.items.length === 0 ? (
-          <AppText>No items found on this receipt.</AppText>
+          <AppText>No items found...</AppText>
         ) : null}
 
         {receipt.items.map((item, index) => (
@@ -247,6 +271,7 @@ if (editingItem) {
             />
         ))}
 
+        <AppButton label="Save" variant="primary" onPress={() => saveItems()} />
         <AppButton label="Rescan" variant="secondary" onPress={() => setReceipt(null)} />
       </Screen>
     );

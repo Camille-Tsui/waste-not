@@ -45,7 +45,6 @@ export function ScannedItemCard({
   return (
     <Pressable
       accessibilityRole="button"
-      // accessibilityLabel={`${formatQuantity(item)} ${item.name}, ${label}, expires ${formatExpiryDate(item.expiryDate)}`}
       accessibilityActions={[
         { name: "edit", label: `Edit ${item.name}` },
         ...(onMore
@@ -90,9 +89,7 @@ export function ScannedItemCard({
         <StatusChip status={status} label={label} />
         <AppText variant="caption">{formatExpiryDate(item.expiryDate)}</AppText>
       </View>
-      ) : (
-      <View/>
-      )};
+      ) : (<View/>)};
 
       {onMore ? (
         <Pressable
