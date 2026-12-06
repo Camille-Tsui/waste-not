@@ -11,15 +11,15 @@ import {
   getFreshnessStatus,
   statusLabel,
 } from "../lib/freshness";
-// import { Controller, useForm } from "react-hook-form";
-// import { zodResolver } from "@hookform/resolvers/zod";
-// import { z } from "zod";
-// import { DateField } from "./DateField";
-// import { AppButton } from "./AppButton";
-// import { itemSchema } from "../lib/itemForm";
+import { Controller, useForm } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { z } from "zod";
+import { DateField } from "./DateField";
+import { AppButton } from "./AppButton";
+import { itemSchema } from "../lib/itemForm";
 
-// const dateOnlySchema = itemSchema.pick({ expiryDate: true });
-// type DateOnlyValues = z.infer<typeof dateOnlySchema>;
+const dateOnlySchema = itemSchema.pick({ expiryDate: true });
+type DateOnlyValues = z.infer<typeof dateOnlySchema>;
 
 
 
@@ -39,8 +39,8 @@ export function ScannedItemCard({
   onRemove: () => void;
 }) {
   const { colors } = useTheme();
-  // const status = getFreshnessStatus(item.expiryDate);
-  // const label = statusLabel(item.expiryDate);
+  const status = item.expiryDate ? getFreshnessStatus(item.expiryDate) : undefined;
+  const label = item.expiryDate ? statusLabel(item.expiryDate) : undefined;
 
   return (
     <Pressable
@@ -85,10 +85,14 @@ export function ScannedItemCard({
         {formatQuantity(item)} {item.name}
       </AppText>
 
+      {item.expiryDate && status && label ? (
       <View style={{ alignItems: "flex-end", gap: spacing.xs }}>
-        {/* <StatusChip status={status} label={label} /> */}
-        {/* <AppText variant="caption">{formatExpiryDate(item.expiryDate)}</AppText> */}
+        <StatusChip status={status} label={label} />
+        <AppText variant="caption">{formatExpiryDate(item.expiryDate)}</AppText>
       </View>
+      ) : (
+      <View/>
+      )};
 
       {onMore ? (
         <Pressable

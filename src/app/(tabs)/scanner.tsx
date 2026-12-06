@@ -107,7 +107,8 @@ function categorizeItem(description: string): Category {
     return {
       items: (data.line_items ?? [])
       .filter((item:any) => item.type === 'food' || item.type === 'product' || !item.type ) // will store any item that is food, produce, or other (I added other just in case if it is food for some reason)
-      .map((item: any) => ({
+      .map((item: any, index: number) => ({
+        id: index,
         name: item.description,
         quantity: Math.round(item.quantity * 100) / 100, // Makes sure number is rounded to 2 decimal points if float
         unit: item.unit_of_measure?.toLowerCase() === 'ea' ? null : (item.unit_of_measure ?? null), // gets the units if there is, puts nothing if the unit is ea 
@@ -172,11 +173,6 @@ function removeItem(index: number) {
   setReceipt((r) => (r ? { items: r.items.filter((_, i) => i !== index) } : r))
 }
 
-const goToEdit = (item: ScannedPantryItem) =>
-    router.push({ pathname: "/pantry/edit-item", params: {
-      //  id: item.id 
-      scannedItem: JSON.stringify(item)
-      } });
 
 
   // when the API is still scanning
@@ -204,7 +200,28 @@ if (editingItem) {
         }}
         submitLabel="Done"
         onSubmit={async (values) => {
-          console.log("Submitted values:", values);
+          const updatedItem : ScannedPantryItem = {
+            id: editingItem.id,
+            name: values.name,
+            category: values.category,
+            quantity: Number(values.quantity),
+            unit: values.unit.trim() || null,
+            storageLocation: values.storageLocation.trim() || null,
+            expiryDate: values.expiryDate || null,
+          }
+
+        // replace item
+          setReceipt((prevReceipt) => {
+            if (!prevReceipt) return null;
+
+            return {
+              ...prevReceipt,
+              items: prevReceipt.items.map((item) =>
+                item.id === editingItem.id ? updatedItem : item
+              ),
+            };
+          });
+
           setEditingItem(null);
         }}
         />
