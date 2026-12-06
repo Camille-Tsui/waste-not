@@ -89,7 +89,7 @@ export function ScannedItemCard({
         <StatusChip status={status} label={label} />
         <AppText variant="caption">{formatExpiryDate(item.expiryDate)}</AppText>
       </View>
-      ) : (<View/>)};
+      ) : (<View/>)}
 
       {onMore ? (
         <Pressable

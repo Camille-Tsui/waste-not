@@ -13,11 +13,10 @@ import { ScannedItemCard } from '../../components/ScannedItemCard';
 import {  useRouter } from "expo-router";
 import { ItemForm } from '../../components/ItemForm';
 import { createPantryItem } from '../../lib/pantry';
-import { Alert } from 'react-native';
 import { toPayload } from '../../lib/itemForm';
 
 import mockRecipt from '../../../mockData/mockRecipt.json'
-const USE_MOCK = true; //For testing
+const USE_MOCK = false; //Turn on for testing without using API
 
 interface ScannedReceipt {
   items: ScannedPantryItem[];
@@ -26,6 +25,7 @@ interface ScannedReceipt {
 export default function Scanner() {
   const router = useRouter();
   const { colors } = useTheme();
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   // camera variables
   const [facing, setFacing] = useState<CameraType>('back');
@@ -44,11 +44,6 @@ export default function Scanner() {
   // API stuff
   const url = 'https://api.veryfi.com/api/v8/partner/documents'; //api url
 
-  const payload = JSON.stringify({ //this is the image file being sent
-    // file_url: 'https://samples.veryfi.com/receipt.jpg', 
-    file_name: 'recipt.jpg',
-    file_data: photoBase64,
-  });
 
   const headers: Record<string, string> = {
     'Content-Type': 'application/json',
@@ -58,8 +53,15 @@ export default function Scanner() {
   };
 
   // sends a post request to the veryfi API and gets response back into items
-  async function scanReceipt() {
+  async function scanReceipt(photoBase64: string) {
     setLoading(true);
+    setReceipt(null);
+
+    const payload = JSON.stringify({ //this is the image file being sent
+      file_name: 'recipt.jpg',
+      file_data: photoBase64,
+     });
+
     try {
       const response = await fetch(url, {
         method: 'POST',
@@ -152,7 +154,7 @@ const takePicture = async () => {
     else {
       if (photo?.base64) {
         setPhotoBase64(photo.base64);
-        scanReceipt()
+        scanReceipt(photo.base64)
       }
     }
     console.log(receipt);
@@ -173,13 +175,15 @@ function saveItems() {
     return "Error: No items found."
   }
 
-  const hasMissingExpiry = receipt.items.find((item) => !item.expiryDate);
+  const missingItems = receipt.items.filter((item) => !item.expiryDate);
 
-  if (hasMissingExpiry) {
-      Alert.alert("Missing Expiry Date", `Please add an expiry date for ${hasMissingExpiry.name}.`);
+  if (missingItems.length > 0) {
+    const itemNames = missingItems.map((item) => item.name).join(", ");
+    setErrorMessage(`Please add an expiry date for: ${itemNames}`);
     return;
   }
   else {
+    setErrorMessage(null);
     // saving all items
     for (const item of receipt.items) {
       createPantryItem(
@@ -271,8 +275,9 @@ if (editingItem) {
             />
         ))}
 
+        {errorMessage && <AppText>{errorMessage}</AppText>}
         <AppButton label="Save" variant="primary" onPress={() => saveItems()} />
-        <AppButton label="Rescan" variant="secondary" onPress={() => setReceipt(null)} />
+        <AppButton label="Rescan" variant="secondary" onPress={() => {setReceipt(null); setErrorMessage(null); }} />
       </Screen>
     );
   }
