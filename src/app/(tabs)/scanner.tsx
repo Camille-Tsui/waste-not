@@ -168,6 +168,10 @@ function handlePress(){
 
 }
 
+function removeItem(index: number) {
+  setReceipt((r) => (r ? { items: r.items.filter((_, i) => i !== index) } : r))
+}
+
 const goToEdit = (item: ScannedPantryItem) =>
     router.push({ pathname: "/pantry/edit-item", params: {
       //  id: item.id 
@@ -185,6 +189,7 @@ const goToEdit = (item: ScannedPantryItem) =>
     );
   }
 
+  // render the form if editing an item
 if (editingItem) {
   return (
     <Screen>
@@ -220,7 +225,9 @@ if (editingItem) {
             key={index}
             item={item}
             onPress={() => handlePress}
-            onEdit={() => setEditingItem(item)}/>
+            onEdit={() => setEditingItem(item)}
+            onRemove={() => removeItem(index)}
+            />
         ))}
 
         <AppButton label="Rescan" variant="secondary" onPress={() => setReceipt(null)} />

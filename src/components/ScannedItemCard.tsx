@@ -3,6 +3,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { AppText } from "./AppText";
 import { StatusChip } from "./StatusChip";
 import { CategoryIcon } from "./CategoryIcon";
+import { Entypo } from "@expo/vector-icons";
 import { useTheme, spacing, radius, borders } from "../theme";
 import { formatQuantity, ScannedPantryItem } from "../lib/pantry";
 import {
@@ -27,6 +28,7 @@ export function ScannedItemCard({
   onPress,
   onEdit,
   onMore,
+  onRemove,
 }: {
   item: ScannedPantryItem;
   onPress: () => void;
@@ -34,6 +36,7 @@ export function ScannedItemCard({
   // Optional (#9): when given, the pencil becomes a "more" (⋯) button
   // that opens the Edit / Mark as used / Remove menu.
   onMore?: () => void;
+  onRemove: () => void;
 }) {
   const { colors } = useTheme();
   // const status = getFreshnessStatus(item.expiryDate);
@@ -67,6 +70,15 @@ export function ScannedItemCard({
         opacity: pressed ? 0.85 : 1,
       })}
     >
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={`Remove ${item.name}`}
+        onPress={() => onRemove()}
+        style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}
+      >
+        <Entypo name="cross" size={20} color={colors.danger} />
+      </Pressable>
+
       <CategoryIcon category={item.category} />
 
       <AppText variant="body" style={{ flex: 1 }}>
