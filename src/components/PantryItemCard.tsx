@@ -20,8 +20,6 @@ export function PantryItemCard({
   item: PantryItem;
   onPress: () => void;
   onEdit: () => void;
-  // Optional (#9): when given, the pencil becomes a "more" (⋯) button
-  // that opens the Edit / Mark as used / Remove menu.
   onMore?: () => void;
 }) {
   const { colors } = useTheme();

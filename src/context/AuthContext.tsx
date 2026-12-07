@@ -9,11 +9,10 @@ import { AppState } from "react-native";
 import type { Session, User } from "@supabase/supabase-js";
 import { supabase } from "../../lib/supabase";
 
-// What every screen can read from the auth context
 type AuthContextValue = {
-  session: Session | null; // null = nobody is logged in
+  session: Session | null;
   user: User | null;
-  loading: boolean; // true while we check for a saved session on app start
+  loading: boolean;
   signIn: (email: string, password: string) => Promise<string | null>;
   signUp: (
     email: string,
@@ -30,21 +29,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    // 1. On app start, load any session saved on the device
     supabase.auth.getSession().then(({ data }) => {
       setSession(data.session);
       setLoading(false);
     });
 
-    // 2. Keep the session up to date when the user logs in or out
     const {
       data: { subscription },
     } = supabase.auth.onAuthStateChange((_event, newSession) => {
       setSession(newSession);
     });
 
-    // 3. Only refresh the login token while the app is open
-    //    (recommended by Supabase for React Native)
     const appStateListener = AppState.addEventListener("change", (state) => {
       if (state === "active") {
         supabase.auth.startAutoRefresh();
@@ -53,14 +48,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }
     });
 
-    // Clean up the listeners when the provider unmounts
     return () => {
       subscription.unsubscribe();
       appStateListener.remove();
     };
   }, []);
 
-  // Returns an error message, or null if it worked
   const signIn = async (email: string, password: string) => {
     const { error } = await supabase.auth.signInWithPassword({
       email,
@@ -69,8 +62,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return error ? error.message : null;
   };
 
-  // The username is saved in the user's metadata (no extra table needed).
-  // needsConfirmation = true when Supabase is set to require email confirmation.
   const signUp = async (email: string, password: string, username: string) => {
     const { data, error } = await supabase.auth.signUp({
       email,
@@ -103,7 +94,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   );
 }
 
-// Use this in any screen: const { user, signOut } = useAuth();
 export function useAuth() {
   const context = useContext(AuthContext);
   if (!context) {

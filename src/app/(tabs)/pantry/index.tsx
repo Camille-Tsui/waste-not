@@ -34,7 +34,6 @@ export default function PantryList() {
   const [error, setError] = useState<string | null>(null);
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState<string>("all");
-  // #9: the item whose menu is open, and the toast at the bottom
   const [menuItem, setMenuItem] = useState<PantryItem | null>(null);
   const [toast, setToast] = useState<ToastMessage>(null);
 
@@ -50,15 +49,12 @@ export default function PantryList() {
     }
   }, []);
 
-  // Reload every time this screen comes into focus, so the list is fresh
-  // after adding or editing an item (#8).
   useFocusEffect(
     useCallback(() => {
       load();
     }, [load]),
   );
 
-  // Filter chips: "All" plus the categories that have items (Meat, Vegetable, Grain, Other)
   const categories = useMemo(
     () => CATEGORIES.filter((c) => items.some((i) => i.category === c)),
     [items],
@@ -85,8 +81,6 @@ export default function PantryList() {
     setCategory("all");
   };
 
-  // ---- #9: Mark as used / Remove, with Undo ---------------------------------
-  // Undo: put the item back, then reload the list
   const undo = async (item: PantryItem) => {
     try {
       await restoreItem(item);
@@ -97,7 +91,6 @@ export default function PantryList() {
   };
 
   const changeStatus = async (item: PantryItem, action: "used" | "removed") => {
-    // Remove it from the list straight away so the app feels fast
     setItems((prev) => prev.filter((i) => i.id !== item.id));
 
     try {
@@ -115,12 +108,10 @@ export default function PantryList() {
         onAction: () => undo(item),
       });
     } catch {
-      // Saving failed: show a message and bring the real list back
       setToast({ message: "Couldn't update the item. Please try again." });
       load();
     }
   };
-  // ---------------------------------------------------------------------------
 
   return (
     <Screen
@@ -180,7 +171,6 @@ export default function PantryList() {
         contentContainerStyle={{
           flexGrow: 1,
           paddingHorizontal: spacing.lg,
-          // extra space at the bottom so the toast never covers the last item
           paddingBottom: spacing.xl + 64,
           gap: spacing.md,
         }}

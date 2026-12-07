@@ -1,7 +1,5 @@
 import { StyleSheet } from "react-native";
 
-// TEMPORARY colours copied from the Design Standards (light theme).
-// Replace with the shared theme tokens once Munachi's theme.ts (#3) is merged.
 export const authColors = {
   primary: "#1E3B2F",
   button: "#7F8C6A",

@@ -5,16 +5,17 @@ import {
 } from "../../lib/notifications";
 import { addDays } from "./freshness";
 
-// ---- Testing switch ---------------------------------------------------------
-// false = read the real pantry_items table (needs a logged-in user, RLS applies)
-// true  = fake items, handy to preview every status without touching the database
 const USE_MOCK_DATA = false;
-// With USE_MOCK_DATA = true, set this to true to preview the empty state.
 const MOCK_EMPTY = false;
-// -----------------------------------------------------------------------------
 
 export type Category = "meat" | "vegetable" | "grain" | "dairy" | "other";
-export const CATEGORIES: Category[] = ["meat", "vegetable", "grain", "dairy", "other"];
+export const CATEGORIES: Category[] = [
+  "meat",
+  "vegetable",
+  "grain",
+  "dairy",
+  "other",
+];
 
 export type PantryItem = {
   id: string;
@@ -28,9 +29,8 @@ export type PantryItem = {
 
 export type ScannedPantryItem = Omit<PantryItem, "expiryDate"> & {
   expiryDate: string | null;
-}
+};
 
-// An item before it has an id (what the Add / Edit form produces, #8)
 export type NewPantryItem = Omit<PantryItem, "id">;
 
 export function categoryLabel(category: Category): string {
@@ -116,14 +116,10 @@ export async function getPantryItem(id?: string): Promise<PantryItem | null> {
   return data ? toPantryItem(data) : null;
 }
 
-// ---- Mark as used / Remove / Undo (#9) --------------------------------------
-// Items are never deleted: only their status changes ("soft delete").
-// That keeps "Undo" simple: set the status back to "active".
-
 type ItemStatus = "active" | "used" | "removed";
 
 async function setItemStatus(id: string, status: ItemStatus) {
-  if (USE_MOCK_DATA) return; // nothing to save in mock mode
+  if (USE_MOCK_DATA) return;
   const { error } = await supabase
     .from("pantry_items")
     .update({ status })
@@ -131,7 +127,6 @@ async function setItemStatus(id: string, status: ItemStatus) {
   if (error) throw new Error(error.message);
 }
 
-// Reminder errors should never block the main action, so they are ignored
 const ignore = () => {};
 
 export async function markItemUsed(item: PantryItem) {
@@ -144,7 +139,6 @@ export async function removeItem(item: PantryItem) {
   await cancelExpiryReminder(item.id).catch(ignore);
 }
 
-// Undo: put the item back in the pantry and re-create its reminder
 export async function restoreItem(item: PantryItem) {
   await setItemStatus(item.id, "active");
   await scheduleExpiryReminder({
@@ -154,13 +148,9 @@ export async function restoreItem(item: PantryItem) {
   }).catch(ignore);
 }
 
-// ---- Saving from the Add / Edit form (#8) -----------------------------------
-
 const MOCK_SAVE_MESSAGE =
   "Saving is switched off while USE_MOCK_DATA is true. Set it to false in src/lib/pantry.ts.";
 
-// PantryItem (camelCase) -> database columns (snake_case).
-// user_id is not sent: the table fills it in with the logged-in user.
 function toRow(item: NewPantryItem) {
   return {
     name: item.name,
@@ -172,7 +162,6 @@ function toRow(item: NewPantryItem) {
   };
 }
 
-// Adds several items in one request. #12 (Scanned Items, "save all") can use this.
 export async function createPantryItems(items: NewPantryItem[]): Promise<void> {
   if (items.length === 0) return;
   if (USE_MOCK_DATA) throw new Error(MOCK_SAVE_MESSAGE);
@@ -183,7 +172,6 @@ export async function createPantryItems(items: NewPantryItem[]): Promise<void> {
     .select("id, name, expiry_date");
   if (error) throw new Error(error.message);
 
-  // Expiry reminders (#14): one per new item. Reminder errors never block saving.
   await Promise.all(
     (data ?? []).map((row) =>
       scheduleExpiryReminder({
@@ -199,7 +187,10 @@ export function createPantryItem(item: NewPantryItem): Promise<void> {
   return createPantryItems([item]);
 }
 
-export async function updatePantryItem(id: string, item: NewPantryItem): Promise<void> {
+export async function updatePantryItem(
+  id: string,
+  item: NewPantryItem,
+): Promise<void> {
   if (USE_MOCK_DATA) throw new Error(MOCK_SAVE_MESSAGE);
 
   const { data, error } = await supabase
@@ -208,10 +199,9 @@ export async function updatePantryItem(id: string, item: NewPantryItem): Promise
     .eq("id", id)
     .select("id");
   if (error) throw new Error(error.message);
-  // Row Level Security hides rows that aren't yours, so "nothing updated" means not found
-  if (!data || data.length === 0) throw new Error("Couldn't save: this item no longer exists.");
+  if (!data || data.length === 0)
+    throw new Error("Couldn't save: this item no longer exists.");
 
-  // The expiry date may have changed, so replace the reminder (it also cancels the old one)
   await scheduleExpiryReminder({
     id,
     name: item.name,
