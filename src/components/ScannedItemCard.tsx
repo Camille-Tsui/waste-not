@@ -18,10 +18,52 @@ import { DateField } from "./DateField";
 import { AppButton } from "./AppButton";
 import { itemSchema } from "../lib/itemForm";
 
-const dateOnlySchema = itemSchema.pick({ expiryDate: true });
-type DateOnlyValues = z.infer<typeof dateOnlySchema>;
+export const expiryDateSchema = itemSchema.pick({ expiryDate: true });
+export type ExpiryDateFormValues = z.infer<typeof expiryDateSchema>;
 
 
+// this is just the exipry date form copyed from itemform
+export function ExpiryDateForm({
+  initialDate,
+  onSave,
+}: {
+  initialDate: string | null;
+  onSave: (expiryDate: string) => void;
+}) {
+  const {
+    control,
+    handleSubmit,
+    formState: { errors },
+  } = useForm<ExpiryDateFormValues>({
+    resolver: zodResolver(expiryDateSchema),
+    defaultValues: {
+      expiryDate: initialDate ?? "",
+    },
+  });
+
+  return (
+    <View style={{ gap: spacing.md }}>
+      <Controller
+        control={control}
+        name="expiryDate"
+        render={({ field: { value, onChange, onBlur } }) => (
+          <DateField
+            value={value}
+            onChange={onChange}
+            onBlur={onBlur}
+            error={errors.expiryDate?.message}
+          />
+        )}
+      />
+
+      <AppButton
+        label="Save Date"
+        variant="secondary"
+        onPress={handleSubmit((values) => onSave(values.expiryDate))}
+      />
+    </View>
+  );
+}
 
 export function ScannedItemCard({
   item,
@@ -29,6 +71,7 @@ export function ScannedItemCard({
   onEdit,
   onMore,
   onRemove,
+  onSaveDate,
 }: {
   item: ScannedPantryItem;
   onPress: () => void;
@@ -37,6 +80,7 @@ export function ScannedItemCard({
   // that opens the Edit / Mark as used / Remove menu.
   onMore?: () => void;
   onRemove: () => void;
+  onSaveDate: (newDate: string) => void;
 }) {
   const { colors } = useTheme();
   const status = item.expiryDate ? getFreshnessStatus(item.expiryDate) : undefined;
@@ -69,6 +113,8 @@ export function ScannedItemCard({
         opacity: pressed ? 0.85 : 1,
       })}
     >
+      <View style={{flex:1, flexDirection: "column", gap: spacing.sm, paddingBottom: spacing.sm }}>
+      <View style={{flexDirection: "row", alignItems: 'center', gap: spacing.sm}}>
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={`Remove ${item.name}`}
@@ -107,7 +153,7 @@ export function ScannedItemCard({
         </Pressable>
       ) : (
         <Pressable
-          accessibilityRole="button"
+        accessibilityRole="button"
           accessibilityLabel={`Edit ${item.name}`}
           onPress={onEdit}
           style={{
@@ -120,6 +166,11 @@ export function ScannedItemCard({
           <Ionicons name="pencil" size={20} color={colors.text} />
         </Pressable>
       )}
+      </View>
+      <ExpiryDateForm initialDate={item.expiryDate} onSave={(newDate) => onSaveDate(newDate)}/>
+      </View>
+
+
     </Pressable>
   );
 }

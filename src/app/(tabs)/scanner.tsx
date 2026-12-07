@@ -13,7 +13,7 @@ import { ScannedItemCard } from '../../components/ScannedItemCard';
 import {  useRouter } from "expo-router";
 import { ItemForm } from '../../components/ItemForm';
 import { createPantryItem } from '../../lib/pantry';
-import { toPayload } from '../../lib/itemForm';
+import { toPayload} from '../../lib/itemForm';
 
 import mockRecipt from '../../../mockData/mockRecipt.json'
 const USE_MOCK = true; //Turn on for testing without using API
@@ -21,6 +21,7 @@ const USE_MOCK = true; //Turn on for testing without using API
 interface ScannedReceipt {
   items: ScannedPantryItem[];
 }
+
 
 export default function Scanner() {
   const router = useRouter();
@@ -162,7 +163,7 @@ const takePicture = async () => {
 
 
 //Item card funcitons
-function handlePress(){
+function handlePress(){ // need to remove this but will break code
 
 }
 
@@ -201,6 +202,18 @@ function saveItems() {
   }
 }
 
+const updateItemDate = (itemId: string, newDate: string) => {
+  setReceipt((prevReceipt) => {
+    if (!prevReceipt) return null;
+
+    return {
+      ...prevReceipt,
+      items: prevReceipt.items.map((item) =>
+        item.id === itemId ? { ...item, expiryDate: newDate } : item
+      ),
+    };
+  });
+};
 
   // when the API is still scanning
   if (loading) {
@@ -272,6 +285,7 @@ if (editingItem) {
             onPress={() => handlePress}
             onEdit={() => setEditingItem(item)}
             onRemove={() => removeItem(index)}
+            onSaveDate={(newDate) => updateItemDate(item.id, newDate)}
             />
         ))}
 
