@@ -5,8 +5,6 @@ import { AppText } from "./AppText";
 import { useTheme, spacing, radius } from "../theme";
 import type { PantryItem } from "../lib/pantry";
 
-// Bottom menu for one pantry item: Edit, Mark as used, Remove, Cancel.
-// Shown when `item` is set; hidden when it is null.
 export function ItemActionsSheet({
   item,
   onClose,
@@ -22,7 +20,6 @@ export function ItemActionsSheet({
 }) {
   const { colors } = useTheme();
 
-  // One row in the menu. Closes the menu first, then runs the action.
   const option = (
     icon: ReactNode,
     label: string,

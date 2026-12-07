@@ -67,14 +67,12 @@ export default function Signup() {
     );
 
     if (error) {
-      setFormError(error); // e.g. "User already registered"
+      setFormError(error);
     } else if (needsConfirmation) {
       setConfirmMessage(
         "Account created! Check your email to confirm it, then log in.",
       );
     }
-    // If no confirmation is needed, the user is logged in straight away and
-    // the root layout sends them to the app automatically.
   };
 
   const banner = (text: string, borderColor: string) => (

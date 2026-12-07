@@ -17,15 +17,10 @@ import { useTheme } from "../theme";
 
 SplashScreen.preventAutoHideAsync();
 
-// Decides which screens are reachable (Mary's auth guard, #5):
-//  - logged in  -> only the (tabs) screens
-//  - logged out -> only the (auth) screens (login / signup)
-// When the session changes, Expo Router moves the user automatically.
 function RootNavigator() {
   const { session, loading } = useAuth();
   const { colors } = useTheme();
 
-  // While checking for a saved session, show a spinner instead of flashing the login screen
   if (loading) {
     return (
       <View
@@ -70,7 +65,6 @@ export default function RootLayout() {
 
   if (!loaded && !error) return null;
 
-  // Stops a white flash between screens in dark mode
   const navTheme = {
     ...DefaultTheme,
     colors: {

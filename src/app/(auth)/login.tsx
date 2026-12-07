@@ -43,10 +43,8 @@ export default function Login() {
     setFormError(null);
     const error = await signIn(values.email, values.password);
     if (error) {
-      setFormError(error); // e.g. "Invalid login credentials"
+      setFormError(error);
     }
-    // On success there is nothing else to do: the root layout sees the new
-    // session and sends the user to the app automatically.
   };
 
   return (
