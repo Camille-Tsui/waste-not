@@ -99,4 +99,4 @@ The database schema is in [`supabase/schema.sql`](./supabase/schema.sql). It cre
 AI use is documented for each project phase:
 
 - Phase 2: [`design/wastenot-phase2-ai-use.pdf`](./design/wastenot-phase2-ai-use.pdf)
-- Phase 3: _to be added_
+- Phase 3: AI (Claude) was used for planning, code structure generation, debugging and code review. All AI-generated code was reviewed and tested by the team before merging, and each pull request notes where AI was used.
