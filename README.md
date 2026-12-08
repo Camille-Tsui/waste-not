@@ -75,6 +75,8 @@ Never commit `.env`. If you add a new variable, add its name (without the value)
 
 The Veryfi free plan has a limited number of API calls, so the scanner can use sample receipts (`mockRecipt.json`, `mockRecipt2.json`) instead of the live API. This lets you test the full scanning flow without using up the limit.
 
+**IMPORTAINT** Make sure to go to app/(tabs)/scanner.tsx and change the variable USE_MOCK to false to enable recipt scanner usage
+
 ### Database
 
 The database schema is in [`supabase/schema.sql`](./supabase/schema.sql). It creates the `pantry_items` table and Row Level Security policies, so each user can only see and change their own items. To set up a new Supabase project, paste the file into the Supabase SQL Editor and run it once.
